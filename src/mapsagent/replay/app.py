@@ -44,8 +44,10 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"]
 .bar-fill { height: 100%; background: #9a9a9a; border-radius: 4px; }
 .bar.picked .bar-fill { background: #ffffff; }
 .bar.picked .bar-lab span:first-child { font-weight: 600; }
-.boxline { font-size: 15px; line-height: 1.4; margin: .1rem 0 .2rem 0; width: 200px; color: #ffffff; }
-.boxline b { font-weight: 600; }
+.boxline { font-size: 15px; line-height: 1.4; margin: .35rem 0 .2rem 0; width: 200px; color: #ffffff;
+  white-space: normal; overflow-wrap: anywhere; }
+.boxline b { font-weight: 700; }
+.boxscore { color: #ffffff; font-variant-numeric: tabular-nums; margin-top: .15rem; }
 .note { color: #ffffff; font-size: 16px; line-height: 1.5; margin: 0 0 1rem 0; max-width: 48rem; }
 .strip { display: grid; grid-template-rows: auto auto; grid-template-columns: 150px;
   grid-auto-columns: 214px; grid-auto-flow: column; column-gap: 16px; row-gap: 22px;
@@ -78,7 +80,7 @@ QUESTIONS = {"kind": "Kind", "target": "Control", "field": "Field", "text": "Wor
 WAY_THERE = "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
 WAY_BACK = "Change of plans. Show me the walk back."
 VISION_RUN = "20261203T115202-structured_llm-dev-ferry-citylights"
-JEV_RUN = "20261203T122001-jev-dev-ferry-citylights"
+JEV_RUN = "20261203T124713-jev-dev-ferry-citylights"
 
 
 def esc(value) -> str:
@@ -163,20 +165,30 @@ def box_html(box: dict | None) -> str:
         parts.append(f"confidence {float(box['confidence']):.2f}")
     if box.get("visible_probability") is not None:
         parts.append(f"visible {float(box['visible_probability']):.2f}")
-    detail = esc(" · ".join(parts))
-    return f"<div class='boxline'><b>Box</b> {detail}</div>"
+    description = esc(box.get("target_description") or "")
+    scores = esc(" · ".join(parts))
+    score = f"<div class='boxscore'>{scores}</div>" if scores else ""
+    return f"<div class='boxline'><b>Box</b> {description}{score}</div>"
 
 
 def card(frame: dict | None, jev: bool) -> str:
     if frame is None:
         return "<div class='card'></div>"
+    x_pt, y_pt = frame.get("x_pt"), frame.get("y_pt")
+    kind = frame.get("kind") or ""
+    box = frame.get("box_rect")
+    if box is not None:
+        x_pt = box[0] + box[2] / 2
+        y_pt = box[1] + box[3] / 2
+        if kind != "swipe":
+            kind = "tap"
     blob = phone_jpeg(
         str(frame["image"]),
-        frame.get("x_pt"),
-        frame.get("y_pt"),
-        frame.get("kind") or "",
+        x_pt,
+        y_pt,
+        kind,
         frame.get("direction"),
-        frame.get("box_rect"),
+        box,
     )
     src = base64.b64encode(blob).decode("ascii")
     action = f"{frame['index']}. {frame['headline']}"
