@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from .metrics.report import call_cost
-from .observe.ax_filter import FIELDS, filter_tree
+from .observe.ax_filter import filter_tree
 from .observe.frames import prepare_for_model
 from .settings import ROOT, eval_config
 from .trace.store import RunStore
@@ -18,6 +18,9 @@ from .trace.store import RunStore
 GOAL = "Change of plans. Show me the walk back."
 FRAME = ROOT / "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png"
 AX = ROOT / "runs/20261203T024025-baseline-dev-ferry-citylights/ax/t2_s01_pre.xml"
+WAY_THERE_GOAL = "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
+WAY_THERE_FRAME = ROOT / "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t1_s01_pre.png"
+WAY_THERE_AX = ROOT / "runs/20261203T024025-baseline-dev-ferry-citylights/ax/t1_s01_pre.xml"
 OUT_ROOT = ROOT / "walkthrough" / "results"
 
 # Phrases written after this screen was seen. They must not appear in either request.
@@ -69,8 +72,11 @@ def _forbid(text: str) -> None:
         raise RuntimeError(f"request contains a hand-written phrase: {found}")
 
 
-def _screen_words(obs) -> dict[str, str]:
+def _screen_words(obs, goal: str) -> dict[str, str]:
     words = []
+    for phrase in ("City Lights Bookstore", "Ferry Building"):
+        if phrase.lower() in goal.lower():
+            words.append(phrase)
     for c in obs.controls:
         for raw in (c.label, c.value):
             text = " ".join(raw.split())
@@ -79,8 +85,31 @@ def _screen_words(obs) -> dict[str, str]:
     return {f"w{i}": word for i, word in enumerate(words, start=1)}
 
 
+def judge_way_there(kind: str, control_text: str | None, text: str | None, point=None, k: float = 1.0) -> dict:
+    """Whether this action moves toward walking directions. Called only after the model has answered."""
+    del point, k
+    label = (control_text or "").lower()
+    typed = (text or "").lower()
+    if kind == "type" and "city lights" in typed:
+        return {"correct": True, "because": "This types City Lights, the place the user asked for."}
+    if kind == "tap" and "city lights" in label:
+        return {"correct": True, "because": "This taps the City Lights result."}
+    if kind == "tap" and "walk" in {part.strip("'\"") for part in label.split()}:
+        return {"correct": True, "because": "This taps Walk."}
+    return {"correct": False, "because": "This does not type the place, tap the result, or tap Walk."}
+
+
 def _on_handle(px: float, py: float, k: float) -> bool:
     return any(x * k <= px <= (x + w) * k and y * k <= py <= (y + h) * k for x, y, w, h in HANDLE_PT)
+
+
+def _judge_way_back(kind, control_text, text, point, k):
+    placeholder = None
+    if control_text and "placeholder 'From'" in control_text:
+        placeholder = "From"
+    elif control_text and "placeholder 'To'" in control_text:
+        placeholder = "To"
+    return judge(kind, placeholder, text, point, k)
 
 
 def judge(
@@ -123,34 +152,57 @@ def _choice_rows(ans, labels: dict[str, str]) -> dict:
     }
 
 
-def run_walkthrough(s) -> Path:
+def run_way_there(s) -> Path:
+    return run_walkthrough(
+        s,
+        goal=WAY_THERE_GOAL,
+        frame=WAY_THERE_FRAME,
+        ax=WAY_THERE_AX,
+        frame_rel="runs/20261203T024025-baseline-dev-ferry-citylights/frames/t1_s01_pre.png",
+        section="way_there",
+        judge_fn=judge_way_there,
+    )
+
+
+def run_walkthrough(
+    s,
+    *,
+    goal: str = GOAL,
+    frame: Path = FRAME,
+    ax: Path = AX,
+    frame_rel: str = "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png",
+    section: str = "way_back",
+    judge_fn=None,
+) -> Path:
     from typesafe_sdk import Choice, Noul
     from typesafe_sdk import Image as JevImage
 
     from .models.openai_io import OpenAIVision
     from .models.typesafe_io import JevClient
 
-    if not FRAME.exists() or not AX.exists():
-        raise RuntimeError("the pre-drag frame or accessibility tree is missing")
-    obs = filter_tree(AX.read_text())
+    if judge_fn is None:
+        judge_fn = _judge_way_back
+    if not frame.exists() or not ax.exists():
+        raise RuntimeError("the frame or accessibility tree is missing")
+    obs = filter_tree(ax.read_text())
     controls = [c.to_state() for c in obs.controls]
-    words = _screen_words(obs)
-    _forbid(GOAL)
+    words = _screen_words(obs, goal)
+    _forbid(goal)
     _forbid(json.dumps(controls))
     _forbid(json.dumps(KIND_CRITERIA))
     _forbid(json.dumps(words))
 
-    png = FRAME.read_bytes()
+    png = frame.read_bytes()
     sent, width, height = prepare_for_model(png, s.image_max_side)
     from PIL import Image
 
-    scr_w, scr_h = Image.open(FRAME).size
+    scr_w, scr_h = Image.open(frame).size
     k = scr_w / obs.window[0]
     out = OUT_ROOT / time.strftime("%Y%m%dT%H%M%S")
     store = RunStore(out)
     cfg = eval_config()
 
-    user = json.dumps({"goal": GOAL, "controls": controls}, indent=1)
+    user = json.dumps({"goal": goal, "controls": controls}, indent=1)
     system = (
         f"The attached image is an iPhone screenshot, {width} by {height} pixels. "
         "The user message is the user's goal and the controls from the accessibility tree. "
@@ -187,9 +239,9 @@ def run_walkthrough(s) -> Path:
     }
     for q in questions.values():
         _forbid(getattr(q, "instructions", "") or "")
-    state = {"goal": GOAL, "controls": controls, "screen": JevImage(sent)}
+    state = {"goal": goal, "controls": controls, "screen": JevImage(sent)}
     state_log = {
-        "goal": GOAL,
+        "goal": goal,
         "controls": controls,
         "screen": {"image": ref.path, "sha256": ref.sha256, "size": [width, height]},
     }
@@ -204,9 +256,6 @@ def run_walkthrough(s) -> Path:
     kind = raw.get("kind") if raw else None
     typed = raw.get("text") if raw else None
     field = obs.by_id(target_id) if target_id else None
-    if kind == "type" and field is None:
-        field = next((c for c in obs.fields if c.id == target_id), None)
-    placeholder = field.placeholder if field is not None and field.role in FIELDS else None
     vision_row = {
         "model_returned": vcall.model_returned,
         "error": vcall.error,
@@ -225,7 +274,8 @@ def run_walkthrough(s) -> Path:
         "point_px": list(point) if point else None,
         "rect_px": _rect_px(field, k) if field else None,
         "response": raw,
-        "judgment": judge(kind or "", placeholder, typed, point, k),
+        "box": None,
+        "judgment": judge_fn(kind or "", field.short() if field else None, typed, point, k),
     }
 
     jev_row: dict = {
@@ -253,7 +303,6 @@ def run_walkthrough(s) -> Path:
         use_id = chosen_target if chosen_kind == "tap" else chosen_field if chosen_kind == "type" else None
         ctrl = obs.by_id(use_id) if use_id else None
         typed_word = words.get(chosen_text_key or "", None)
-        ph = ctrl.placeholder if ctrl is not None and ctrl.role in FIELDS else None
         jev_row.update(
             {
                 "action": {
@@ -271,7 +320,14 @@ def run_walkthrough(s) -> Path:
                 "point_px": None,
                 "rect_px": _rect_px(ctrl, k) if ctrl else None,
                 "choices": choices,
-                "judgment": judge(chosen_kind, ph, typed_word if chosen_kind == "type" else None, None, k),
+                "box": None,
+                "judgment": judge_fn(
+                    chosen_kind,
+                    ctrl.short() if ctrl else None,
+                    typed_word if chosen_kind == "type" else None,
+                    None,
+                    k,
+                ),
             }
         )
     else:
@@ -279,8 +335,9 @@ def run_walkthrough(s) -> Path:
         jev_row["judgment"] = {"correct": False, "because": "No action was returned."}
 
     summary = {
-        "goal": GOAL,
-        "frame": "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png",
+        "section": section,
+        "goal": goal,
+        "frame": frame_rel,
         "window_pt": list(obs.window),
         "models": {"vision": s.baseline_model, "jev": cfg["models"]["jev"]},
         "note": (

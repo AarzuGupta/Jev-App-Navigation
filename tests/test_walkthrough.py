@@ -1,4 +1,4 @@
-from mapsagent.walkthrough import judge
+from mapsagent.walkthrough import judge, judge_way_there
 
 K = 3.0
 
@@ -21,6 +21,14 @@ def test_typing_city_lights_into_the_start_field_counts():
 def test_typing_the_current_place_into_the_destination_counts():
     assert judge("type", "To", "My Location", None, K)["correct"] is True
     assert judge("type", "To", "Ferry Building", None, K)["correct"] is True
+
+
+def test_way_there_counts_typing_the_place_or_tapping_walk():
+    assert judge_way_there("type", "search_field 'Apple Maps'", "City Lights Bookstore")["correct"] is True
+    assert judge_way_there("tap", "button 'City Lights Bookstore'", None)["correct"] is True
+    assert judge_way_there("tap", "button 'Walk'", None)["correct"] is True
+    assert judge_way_there("tap", "search_field 'Apple Maps'", None)["correct"] is False
+    assert judge_way_there("done", None, None)["correct"] is False
 
 
 def test_leaving_the_stops_as_they_are_does_not_count():

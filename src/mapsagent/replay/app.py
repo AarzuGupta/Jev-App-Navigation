@@ -25,7 +25,8 @@ html, body, .stApp { font-size: 17px; }
 .stApp p, .stApp span, .stApp label, .stApp div, .stApp li { color:#f3f1ec; }
 .block-container { padding-top: 2.4rem; padding-bottom: 4rem; max-width: 1680px; }
 .kicker { color:#c9d1d9; font-size:15px; letter-spacing:.08em; text-transform:uppercase; margin:0 0 .45rem 0; }
-.title { font-size:32px; font-weight:600; line-height:1.25; margin:0 0 .6rem 0; color:#f3f1ec; }
+.title { font-size:34px; font-weight:600; line-height:1.25; margin:2.2rem 0 .5rem 0; color:#f3f1ec; }
+.page { font-size:34px; font-weight:600; line-height:1.25; margin:0 0 .5rem 0; color:#f3f1ec; }
 .task { font-size:18px; line-height:1.55; margin:0 0 1.2rem 0; max-width:48rem; color:#f3f1ec; }
 .ask { font-size:24px; font-weight:600; line-height:1.4; margin:0 0 1.6rem 0; color:#f3f1ec; }
 .lane-h { font-size:22px; font-weight:600; margin:0 0 .2rem 0; color:#f3f1ec; }
@@ -76,29 +77,39 @@ def png(img: Image.Image) -> bytes:
     return buf.getvalue()
 
 
-def latest() -> dict | None:
+WAY_THERE = "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
+WAY_BACK = "Change of plans. Show me the walk back."
+
+
+def load_sections() -> dict[str, dict]:
     root = ROOT / "walkthrough" / "results"
     files = sorted(root.glob("*/results.json")) if root.exists() else []
-    if not files:
-        return None
-    return json.loads(files[-1].read_text())
+    found: dict[str, dict] = {}
+    for path in files:
+        data = json.loads(path.read_text())
+        key = data.get("section")
+        if key not in {"way_there", "way_back"}:
+            key = "way_back" if data.get("goal") == WAY_BACK else "way_there" if data.get("goal") == WAY_THERE else ""
+        if key:
+            found[key] = data
+    return found
 
 
 def draw(frame: Path, row: dict) -> Image.Image:
     img = Image.open(frame).convert("RGB")
     d = ImageDraw.Draw(img, "RGBA")
     scale = img.width / 400
-    font = _font(int(16 * scale))
-    rect = row.get("rect_px")
-    if rect:
-        x, y, w, h = rect
-        d.rectangle((x, y, x + w, y + h), outline=CHOSEN, width=max(int(3 * scale), 3))
-        d.text((x, max(0, y - 22 * scale)), "Chosen control", fill=CHOSEN, font=font)
     point = row.get("point_px")
     if point:
         cx, cy, rad = point[0], point[1], 10 * scale
         d.ellipse((cx - rad * 1.9, cy - rad * 1.9, cx + rad * 1.9, cy + rad * 1.9), outline=POINT, width=4)
         d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=(*POINT, 235))
+    box = row.get("box") if isinstance(row.get("box"), dict) else None
+    if box and box.get("box_px"):
+        x, y, w, h = box["box_px"]
+        font = _font(int(16 * scale))
+        d.rectangle((x, y, x + w, y + h), outline=CHOSEN, width=max(int(3 * scale), 3))
+        d.text((x, max(0, y - 22 * scale)), "Box", fill=CHOSEN, font=font)
     return img
 
 
@@ -113,9 +124,12 @@ def bars(choices: list[dict]) -> str:
             width = max(0.0, min(float(alt["probability"]), 1.0)) * 100
             picked = alt.get("option") == ch.get("choice")
             cls = "bar picked" if picked else "bar"
+            label = str(alt.get("label") or alt.get("option") or "")
+            if "Coit Tower" in label:
+                continue
             rows.append(
                 f"<div class='{cls}'>"
-                f"<div class='bar-lab'><span>{esc(alt.get('label') or alt.get('option'))}</span>"
+                f"<div class='bar-lab'><span>{esc(label)}</span>"
                 f"<span>{float(alt['probability']):.2f}</span></div>"
                 f"<div class='bar-track'><div class='bar-fill' style='width:{width:.1f}%'></div></div>"
                 "</div>"
@@ -127,61 +141,78 @@ def bars(choices: list[dict]) -> str:
     return "".join(blocks)
 
 
-def stack(row: dict) -> str:
+def decision(row: dict, way_back: bool) -> str:
     action = row.get("action") or {}
     body = f"<div class='action'>{esc(action.get('label') or 'No action')}</div>"
-    if action.get("reason"):
-        body += fact("Reason", action["reason"])
-    if action.get("goal_met") is not None:
-        met = action["goal_met"]
-        body += fact("Goal already met", "Yes" if met is True else ("No" if met is False else f"{float(met):.2f}"))
     body += fact("Latency", f"{row['latency_s']:.2f} s")
     cost = row.get("cost_usd")
     body += fact("Estimated cost", f"${cost:.5f}" if cost is not None else "unknown")
     judgment = row.get("judgment") or {}
-    word = "Would reverse the route" if judgment.get("correct") else "Would not reverse the route"
+    if way_back:
+        word = "Would reverse the route" if judgment.get("correct") else "Would not reverse the route"
+    else:
+        if judgment.get("correct"):
+            word = "Moves toward walking directions"
+        else:
+            word = "Does not move toward walking directions"
     tone = "hit" if judgment.get("correct") else "miss"
-    body += fact("Judgment", f"<span class='{tone}'>{word}</span>", raw=True)
-    if judgment.get("because"):
-        body += fact("Why", judgment["because"])
+    body += fact("Judgment", f"<span class='{tone}'>{esc(word)}</span>", raw=True)
     if row.get("error"):
         body += fact("Error", row["error"])
     return body
 
 
-def column(name: str, model: str, frame: Path, row: dict) -> None:
+def box_step(row: dict) -> str:
+    box = row.get("box") if isinstance(row.get("box"), dict) else None
+    if not box:
+        return "<div class='kicker'>2. Box</div><div class='action'>Box was not called</div>"
+    body = "<div class='kicker'>2. Box</div>"
+    if box.get("confidence") is not None:
+        body += fact("Box confidence", f"{float(box['confidence']):.2f}")
+    if box.get("visible_probability") is not None:
+        body += fact("Visible", f"{float(box['visible_probability']):.2f}")
+    return body
+
+
+def column(name: str, model: str, frame: Path, row: dict, way_back: bool, jev: bool) -> None:
     st.markdown(
         f"<div class='lane-h'>{esc(name)}</div><div class='lane-sub'>{esc(model)}</div>",
         unsafe_allow_html=True,
     )
-    chart = bars(row.get("choices") or [])
-    if chart:
-        phone, text, side = st.columns([1, 1.2, 1.35], gap="large", vertical_alignment="top")
-        side.markdown(chart, unsafe_allow_html=True)
+    st.image(png(draw(frame, row if not jev else {**row, "box": None})), width="stretch")
+    if jev:
+        st.markdown("<div class='kicker'>1. Choice</div>", unsafe_allow_html=True)
+        chart = bars(row.get("choices") or [])
+        if chart:
+            st.markdown(chart, unsafe_allow_html=True)
+        st.markdown(decision(row, way_back), unsafe_allow_html=True)
+        st.markdown(box_step(row), unsafe_allow_html=True)
+        if isinstance(row.get("box"), dict) and row["box"].get("box_px"):
+            st.image(png(draw(frame, row)), width="stretch")
     else:
-        phone, text = st.columns([1, 1.45], gap="large", vertical_alignment="top")
-    phone.image(png(draw(frame, row)), width="stretch")
-    phone.markdown(
-        "<div class='note'>This screenshot and the control list were sent to the model.</div>",
-        unsafe_allow_html=True,
-    )
-    text.markdown(stack(row), unsafe_allow_html=True)
+        st.markdown(decision(row, way_back), unsafe_allow_html=True)
 
 
-data = latest()
-st.markdown("<div class='title'>Same screen, two models</div>", unsafe_allow_html=True)
-st.markdown(
-    "<div class='task'>Both models received the same goal, the same screenshot, and the same list of controls. "
-    "The judgment underneath was applied after they answered.</div>",
-    unsafe_allow_html=True,
-)
-if data is None:
-    st.markdown("<div class='callout'>The walkthrough has not been run yet.</div>", unsafe_allow_html=True)
-else:
-    st.markdown(f"<div class='kicker'>Goal</div><div class='ask'>{esc(data['goal'])}</div>", unsafe_allow_html=True)
+def section(title: str, data: dict | None, way_back: bool) -> None:
+    st.markdown(f"<div class='title'>{esc(title)}</div>", unsafe_allow_html=True)
+    if not data:
+        st.markdown("<div class='callout'>This part has not been run yet.</div>", unsafe_allow_html=True)
+        return
+    st.markdown(f"<div class='ask'>{esc(data['goal'])}</div>", unsafe_allow_html=True)
     frame = ROOT / data["frame"]
     left, right = st.columns(2, gap="large", vertical_alignment="top")
     with left:
-        column("Vision LLM", data["models"]["vision"], frame, data["vision"])
+        column("Vision LLM", data["models"]["vision"], frame, data["vision"], way_back, False)
     with right:
-        column("Jev", data["models"]["jev"], frame, data["jev"])
+        column("Jev", data["models"]["jev"], frame, data["jev"], way_back, True)
+
+
+sections = load_sections()
+st.markdown("<div class='page'>Ferry Building to City Lights</div>", unsafe_allow_html=True)
+st.markdown(
+    "<div class='task'>Each section gives both models the same goal, the same screenshot, and the same control list. "
+    "The judgment was applied after they answered.</div>",
+    unsafe_allow_html=True,
+)
+section("Way there", sections.get("way_there"), False)
+section("Way back", sections.get("way_back"), True)

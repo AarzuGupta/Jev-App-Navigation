@@ -1,0 +1,162 @@
+{
+  "section": "way_there",
+  "goal": "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore.",
+  "frame": "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t1_s01_pre.png",
+  "window_pt": [
+    393.0,
+    852.0
+  ],
+  "models": {
+    "vision": "gpt-6.2-sol",
+    "jev": "jev-1.14.0"
+  },
+  "note": "Same goal, same screenshot, same control list. The judgment was applied after the calls and was not sent.",
+  "vision": {
+    "model_returned": "gpt-6.2-sol",
+    "error": null,
+    "latency_s": 3.46,
+    "cost_usd": 0.006874,
+    "input_tokens": 3217,
+    "output_tokens": 44,
+    "action": {
+      "kind": "tap",
+      "target_id": "e21",
+      "text": null,
+      "reason": "Open Maps search to find City Lights Bookstore.",
+      "goal_met": false,
+      "label": "Tap search_field 'Apple Maps'"
+    },
+    "point_px": null,
+    "rect_px": [
+      47.959287531806616,
+      1453.765903307888,
+      944.1984732824427,
+      110.9058524173028
+    ],
+    "response": {
+      "kind": "tap",
+      "target_id": "e21",
+      "point": null,
+      "text": null,
+      "reason": "Open Maps search to find City Lights Bookstore.",
+      "goal_met": false
+    },
+    "box": null,
+    "judgment": {
+      "correct": false,
+      "because": "This does not type the place, tap the result, or tap Walk."
+    }
+  },
+  "jev": {
+    "model_returned": "jev-1.14.0",
+    "error": null,
+    "latency_s": 0.18,
+    "cost_usd": 0.000288,
+    "input_tokens": 6858,
+    "output_tokens": 703,
+    "choices": [
+      {
+        "choice": "tap",
+        "label": "Tap one of the listed controls. Which control is chosen in the target question.",
+        "probability": 0.5,
+        "top": [
+          {
+            "option": "tap",
+            "label": "Tap one of the listed controls. Which control is chosen in the target question.",
+            "probability": 0.5
+          },
+          {
+            "option": "type",
+            "label": "Type into one of the listed text fields. The field and the words are chosen in the field and text questions.",
+            "probability": 0.49
+          },
+          {
+            "option": "scroll_up",
+            "label": "Scroll the screen upward.",
+            "probability": 0.01
+          }
+        ],
+        "question": "kind"
+      },
+      {
+        "choice": "e21",
+        "label": "search_field 'Apple Maps' (middle-center; in 'MapsSearchBar')",
+        "probability": 0.99,
+        "top": [
+          {
+            "option": "e21",
+            "label": "search_field 'Apple Maps' (middle-center; in 'MapsSearchBar')",
+            "probability": 0.99
+          },
+          {
+            "option": "e23",
+            "label": "button 'Dictate' (middle-right; in 'Apple Maps'; beside 'Apple Maps', 'profile')",
+            "probability": 0.01
+          },
+          {
+            "option": "e1",
+            "label": "other 'Pier 17' (top-left)",
+            "probability": 0.0
+          }
+        ],
+        "question": "target"
+      },
+      {
+        "choice": "e21",
+        "label": "search_field 'Apple Maps' (middle-center; in 'MapsSearchBar')",
+        "probability": 1.0,
+        "top": [
+          {
+            "option": "e21",
+            "label": "search_field 'Apple Maps' (middle-center; in 'MapsSearchBar')",
+            "probability": 1.0
+          }
+        ],
+        "question": "field"
+      },
+      {
+        "choice": "w1",
+        "label": "City Lights Bookstore",
+        "probability": 0.91,
+        "top": [
+          {
+            "option": "w1",
+            "label": "City Lights Bookstore",
+            "probability": 0.91
+          },
+          {
+            "option": "w24",
+            "label": "Apple Maps",
+            "probability": 0.09
+          },
+          {
+            "option": "w2",
+            "label": "Ferry Building",
+            "probability": 0.0
+          }
+        ],
+        "question": "text"
+      }
+    ],
+    "action": {
+      "kind": "tap",
+      "target_id": "e21",
+      "text": null,
+      "reason": null,
+      "goal_met": 0.06,
+      "label": "Tap search_field 'Apple Maps'"
+    },
+    "point_px": null,
+    "rect_px": [
+      47.959287531806616,
+      1453.765903307888,
+      944.1984732824427,
+      110.9058524173028
+    ],
+    "box": null,
+    "judgment": {
+      "correct": false,
+      "because": "This does not type the place, tap the result, or tap Walk."
+    }
+  }
+}
