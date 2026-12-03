@@ -95,13 +95,13 @@ LOOKUP_CATALOG = {
     ),
 }
 
-# Conditions B (structured LLM) and C (Jev Choice) receive exactly this text and the same candidate list.
+# The shared live pair receives exactly this text, the same goal, history, controls, screenshot, and candidates.
 STRUCTURED_INSTRUCTIONS = (
-    "You are operating an iPhone running Apple Maps for the user, one action at a time. `screen` lists the "
-    "controls currently on screen. Choose the ONE candidate action that makes the most progress toward the "
-    "user's LATEST request right now. Do not repeat an action listed in `already_tried_on_this_screen`. Choose "
-    "done only when the screen already shows exactly what the latest request asks for; choose stuck only when "
-    "no candidate can make progress. " + MAPS_CONVENTIONS
+    "You are operating an iPhone running Apple Maps for the user, one action at a time. `goal` is the user's "
+    "request for this turn. `history` is the actions already taken. `controls` is the accessibility-tree list "
+    "for the current screen, and the attached screenshot is that same screen. Choose the ONE candidate that "
+    "makes the most progress toward the goal right now. Choose done only when the screen already shows exactly "
+    "what the goal asks for; choose stuck only when no candidate can make progress. " + MAPS_CONVENTIONS
 )
 STRUCTURED_SCROLL = {
     "up": "scroll up: drag the card or list upward to reveal more of it or expand it",

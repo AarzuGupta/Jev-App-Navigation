@@ -1,12 +1,12 @@
-"""Conditions B (structured LLM) and C (Jev Choice): one candidate list per state, one constrained pick.
+"""One shared observation, two models. Each returns one candidate id.
 
-`build_candidates` builds the observation's candidate list ONCE per state. B (the same OpenAI model and version
-as A, text only, strict JSON enum over candidate ids) and C (a single Jev Choice over the same ids) receive the
-same state, instructions, candidate ids, descriptions and order, including done and stuck. Each candidate's
-device action is fixed when the list is built, so the shared executor does the same thing whichever model picks.
+`build_candidates` builds the list once from the accessibility tree: tap a listed control, type a phrase from
+the user's words into a listed field, scroll, dismiss the keyboard, done, or stuck. The vision model and Jev
+Choice then receive only the turn goal, the action history, that control list, that candidate list, and the
+current screenshot. Neither receives a free-form pixel tap or the hand-written lookup catalog.
 
-Visual lookup (Box) is off in the primary head-to-head. `visual_lookup=True` adds lookup candidates for the
-separately labelled C+box follow-up.
+Visual lookup stays off for this pair. `visual_lookup=True` still adds lookup candidates for the separate
+C+box follow-up, and Box runs only after one of those candidates is chosen.
 """
 
 from __future__ import annotations
@@ -19,7 +19,8 @@ from ..device.executor import Snapshot
 from ..models.openai_io import OpenAIVision
 from ..models.typesafe_io import JevClient
 from ..observe.ax_filter import Observation
-from ..trace.schema import Action, Alternative, ChoiceSummary, ModelCall, Rect
+from ..observe.frames import prepare_for_model
+from ..trace.schema import Action, Alternative, ChoiceSummary, ImageRef, ModelCall, Rect
 from ..trace.store import RunStore
 from . import prompts
 from .common import conversation
@@ -37,11 +38,17 @@ class Candidate:
     lookup: tuple[str, str] | None = None  # (catalog key, tap|drag_up|drag_down), C+box only
 
 
+# Phrases written after a screen was seen. The shared pair must not send them.
+FORBIDDEN = ("drag handle", "three horizontal lines", "right end", "starting-point row")
+
+
 @dataclass
 class CandidateSet:
     state: dict
     instructions: str
     candidates: list[Candidate]
+    image_png: bytes | None = None
+    image_ref: ImageRef | None = None
 
     def options(self) -> dict[str, str]:
         return {c.id: c.description for c in self.candidates}
@@ -121,14 +128,23 @@ def build_candidates(
     add(prompts.STRUCTURED_DONE, Action(kind="finish", label="done"))
     add(prompts.STRUCTURED_STUCK, Action(kind="stuck", label="stuck"))
 
+    del tried
     state = {
-        "conversation": convo,
-        "latest_request": turns[turn_idx],
-        "screen": obs.to_state(),
-        "previous_actions": history[-history_window:],
-        "already_tried_on_this_screen": tried,
+        "goal": turns[turn_idx],
+        "history": history[-history_window:],
+        "controls": obs.to_state(),
     }
-    return CandidateSet(state=state, instructions=prompts.STRUCTURED_INSTRUCTIONS, candidates=out)
+    built = CandidateSet(state=state, instructions=prompts.STRUCTURED_INSTRUCTIONS, candidates=out)
+    if not visual_lookup:
+        _forbid_shared(built)
+    return built
+
+
+def _forbid_shared(cs: CandidateSet) -> None:
+    blob = json.dumps({"instructions": cs.instructions, "state": cs.state, "candidates": cs.options()}).lower()
+    found = [phrase for phrase in FORBIDDEN if phrase in blob]
+    if found:
+        raise RuntimeError(f"shared observation contains a hand-written phrase: {found}")
 
 
 # ---------------------------------------------------------------- choosers
@@ -163,7 +179,7 @@ def llm_user_text(cs: CandidateSet) -> str:
 
 
 class OpenAIChooser:
-    """Condition B: the same OpenAI model as A, text only; strict JSON schema whose only field is an enum of ids."""
+    """Vision model: the existing OpenAI adapter, strict JSON whose only field is an id from the shared list."""
 
     def __init__(self, llm: OpenAIVision, max_retries: int = 1):
         self.llm = llm
@@ -176,7 +192,14 @@ class OpenAIChooser:
         pick = Pick(choice=None)
         for attempt in range(1, self.max_retries + 2):
             data, call = self.llm.ask_json(
-                "structured_step", cs.instructions, user, None, None, schema, "candidate_pick", attempt=attempt
+                "structured_step",
+                cs.instructions,
+                user,
+                cs.image_png,
+                cs.image_ref,
+                schema,
+                "candidate_pick",
+                attempt=attempt,
             )
             pick.calls.append(call)
             cid = data.get("candidate") if isinstance(data, dict) else None
@@ -188,16 +211,30 @@ class OpenAIChooser:
 
 
 class JevChooser:
-    """Condition C: one Jev Choice whose criteria are the candidate ids and descriptions, in the same order."""
+    """Jev Choice over the same candidate ids. The screenshot is attached the same way Box attaches one."""
 
     def __init__(self, jev: JevClient):
         self.jev = jev
 
     def choose(self, cs: CandidateSet) -> Pick:
         from typesafe_sdk import Choice
+        from typesafe_sdk import Image as JevImage
 
         q = {"action": Choice(instructions=cs.instructions, criteria=cs.options())}
-        resp, calls = self.jev.ask("jev_choice_step", cs.state, q)
+        state = dict(cs.state)
+        logged = dict(cs.state)
+        images = None
+        if cs.image_png is not None and cs.image_ref is not None:
+            state["screenshot"] = JevImage(cs.image_png)
+            logged["screenshot"] = {
+                "image": cs.image_ref.path,
+                "sha256": cs.image_ref.sha256,
+                "size": [cs.image_ref.width, cs.image_ref.height],
+            }
+            logged["image_attached"] = True
+            logged["candidate_ids"] = [c.id for c in cs.candidates]
+            images = [cs.image_ref]
+        resp, calls = self.jev.ask("jev_choice_step", state, q, state_for_log=logged, images=images)
         if resp is None:
             return Pick(None, calls, error=calls[-1].error if calls else "no call")
         a = resp.answers["action"]
@@ -237,9 +274,19 @@ class StructuredAgent:
 
     def decide(self, snap: Snapshot, ctx: TurnContext, store: RunStore) -> Decision:
         cs = self.candidates_for(snap, ctx)
+        sent, width, height = prepare_for_model(snap.png, self.max_side)
+        cs.image_ref = store.save_sent_image(f"{ctx.name}_screen", sent, width, height)
+        cs.image_png = sent
         obs_path = store.save_json("obs", f"{ctx.name}_observation", snap.obs.to_json())
-        input_path = store.save_json("obs", f"{ctx.name}_candidates", cs.to_json())
+        logged = {
+            "image_attached": True,
+            "candidate_ids": [c.id for c in cs.candidates],
+            "image": cs.image_ref.model_dump(),
+            **cs.to_json(),
+        }
+        input_path = store.save_json("obs", f"{ctx.name}_candidates", logged)
         dec = Decision(action=Action(kind="noop", label="noop"), observation_path=obs_path, model_input_path=input_path)
+        dec.flags.append("image_attached")
         pick = self.chooser.choose(cs)
         for c in pick.calls:
             store.add_call(c)

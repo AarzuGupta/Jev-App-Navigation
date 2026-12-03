@@ -110,7 +110,8 @@ def test_unlabeled_swap_found_by_box_and_return_passes_grader(tmp_path):
     res, snap, jev = run(tmp_path, directions_device(), script)
     assert res.status == "done"
     assert [p for p, _, _ in jev.asked] == ["jev_step", "jev_box", "jev_step"]
-    assert [imgs for _, _, imgs in jev.asked] == [False, True, False]  # pixels only on the lookup
+    # Choice carries the screenshot. Box is still its own later call.
+    assert [imgs for _, _, imgs in jev.asked] == [True, True, True]
     g = grade_turn(snap.xml, expectation("dev-ferry-citylights", 2), 2, True)
     assert g.verdict == "pass", g
 

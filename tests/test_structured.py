@@ -87,8 +87,14 @@ def directions_device():
 
 
 def test_b_and_c_receive_identical_candidate_lists():
+    from mapsagent.observe.frames import prepare_for_model
+    from mapsagent.trace.schema import ImageRef
+
     snap = Executor(directions_device(), 0, 0).observe()
     cs = build_candidates(TURNS, 1, snap.obs, snap.window, ["tap button 'Walk'"], [])
+    sent, width, height = prepare_for_model(snap.png, 1568)
+    cs.image_png = sent
+    cs.image_ref = ImageRef(path="sent/screen.png", sha256="abc", width=width, height=height)
     llm, jev = StubLLM(by_desc("done:")), StubJev(by_desc("done:"))
     b, c = OpenAIChooser(llm).choose(cs), JevChooser(jev).choose(cs)
 
@@ -96,9 +102,14 @@ def test_b_and_c_receive_identical_candidate_lists():
     crit = sent_c["questions"]["action"].criteria
     assert sent_b["schema"]["properties"]["candidate"]["enum"] == list(crit) == [x.id for x in cs.candidates]
     assert [x["action"] for x in sent_b["user"]["candidates"]] == list(crit.values())
-    assert sent_b["user"]["state"] == sent_c["state"] == cs.state
+    assert set(cs.state) == {"goal", "history", "controls"}
+    assert cs.state["goal"] == TURNS[1]
+    assert sent_b["user"]["state"] == {k: sent_c["state"][k] for k in ("goal", "history", "controls")}
     assert sent_b["system"] == sent_c["questions"]["action"].instructions
-    assert sent_b["image"] is None and not sent_c["images"]  # no pixels in the primary head-to-head
+    assert sent_b["image"] == sent and sent_c["images"]
+    assert "screenshot" in sent_c["state"]
+    blob = json.dumps(sent_b["user"]) + json.dumps(cs.state)
+    assert "drag handle" not in blob and "three horizontal lines" not in blob
     assert {"done", "stuck"} <= {x.action.kind if x.action.kind != "finish" else "done" for x in cs.candidates}
     assert b.choice == c.choice and b.probabilities is None and c.probabilities
 

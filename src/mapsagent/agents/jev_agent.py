@@ -1,7 +1,8 @@
-"""Workflow B: Jev decides from the accessibility tree; pixels are sent only on an explicit visual lookup.
+"""Workflow B: Jev decides from the accessibility tree, and the current screenshot is on the Choice call.
 
-Per step, ONE text-only request asks: kind (Choice), target (Choice over control ids), field + text (Choice over
+Per step, ONE request asks: kind (Choice), target (Choice over control ids), field + text (Choice over
 fields / phrases from the user's words), lookup (Choice over a generic UI catalog), goal_met (Noul).
+That request includes the step screenshot. A visual lookup is still a SECOND request (Box + Noul).
 Code then acts:
 - done is accepted only when goal_met clears a threshold (guards premature finish)
 - a tap whose target probability is low becomes a visual lookup instead
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 from ..device.executor import Snapshot
 from ..models.typesafe_io import JevClient
+from ..observe.frames import prepare_for_model
 from ..trace.schema import Action, Alternative, ChoiceSummary
 from ..trace.store import RunStore
 from . import candidates, prompts
@@ -52,16 +54,33 @@ class JevAgent:
             max_spans=self.cfg["max_spans"],
         )
         obs_path = store.save_json("obs", f"{ctx.name}_observation", obs.to_json())
+        sent, width, height = prepare_for_model(snap.png, self.max_side)
+        ref = store.save_sent_image(f"{ctx.name}_choice", sent, width, height)
+        from typesafe_sdk import Image as JevImage
+
+        state_log = {
+            **sq.state,
+            "screenshot": {"image": ref.path, "sha256": ref.sha256, "size": [width, height]},
+            "image_attached": True,
+        }
         input_path = store.save_json(
             "obs",
             f"{ctx.name}_jev_input",
             {
-                "state": sq.state,
+                "state": state_log,
+                "image_attached": True,
                 "questions": {k: q.model_dump(mode="json", exclude_none=True) for k, q in sq.questions.items()},
             },
         )
         dec = Decision(action=Action(kind="noop", label="noop"), observation_path=obs_path, model_input_path=input_path)
-        resp, calls = self.jev.ask("jev_step", sq.state, sq.questions)
+        dec.flags.append("image_attached")
+        resp, calls = self.jev.ask(
+            "jev_step",
+            {**sq.state, "screenshot": JevImage(sent)},
+            sq.questions,
+            state_for_log=state_log,
+            images=[ref],
+        )
         for c in calls:
             store.add_call(c)
             dec.call_ids.append(c.call_id)

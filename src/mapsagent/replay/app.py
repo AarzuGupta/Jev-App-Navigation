@@ -1,4 +1,4 @@
-"""One walkthrough. Both models saw the same goal, the same screenshot, and the same control list.
+"""Ferry Building to City Lights. Each column is that model's own saved trip, step by step.
 
 uv run streamlit run src/mapsagent/replay/app.py
 """
@@ -7,212 +7,210 @@ from __future__ import annotations
 
 import html
 import io
-import json
-from pathlib import Path
 
 import streamlit as st
 from PIL import Image, ImageDraw
 
-from mapsagent.replay.render import _font
-from mapsagent.settings import ROOT
+from mapsagent.replay.story import column_line, latest_shared_run, load_trip
 
-st.set_page_config(page_title="Same input, two models", layout="wide")
+st.set_page_config(page_title="Ferry Building to City Lights", layout="wide")
 st.markdown(
     """
 <style>
-html, body, .stApp { font-size: 17px; }
+html, body, .stApp { font-size: 16px; }
 .stApp { background:#0d1117; }
 .stApp p, .stApp span, .stApp label, .stApp div, .stApp li { color:#f3f1ec; }
-.block-container { padding-top: 2.4rem; padding-bottom: 4rem; max-width: 1680px; }
-.kicker { color:#c9d1d9; font-size:15px; letter-spacing:.08em; text-transform:uppercase; margin:0 0 .45rem 0; }
-.title { font-size:34px; font-weight:600; line-height:1.25; margin:2.2rem 0 .5rem 0; color:#f3f1ec; }
-.page { font-size:34px; font-weight:600; line-height:1.25; margin:0 0 .5rem 0; color:#f3f1ec; }
-.task { font-size:18px; line-height:1.55; margin:0 0 1.2rem 0; max-width:48rem; color:#f3f1ec; }
-.ask { font-size:24px; font-weight:600; line-height:1.4; margin:0 0 1.6rem 0; color:#f3f1ec; }
-.lane-h { font-size:22px; font-weight:600; margin:0 0 .2rem 0; color:#f3f1ec; }
-.lane-sub { color:#c9d1d9; font-size:16px; margin:0 0 .8rem 0; line-height:1.5; }
-.action { font-size:22px; font-weight:600; line-height:1.4; margin:0 0 1.15rem 0; overflow-wrap:anywhere; }
-.fact { margin:0 0 1.05rem 0; }
-.fact .k { color:#c9d1d9; font-size:15px; margin-bottom:.2rem; }
-.fact .v { font-size:17px; line-height:1.5; overflow-wrap:anywhere; }
-.note { color:#c9d1d9; font-size:15px; line-height:1.45; margin:.55rem 0 0 0; }
-.hit { color:#7ee2a8; font-weight:600; } .miss { color:#ffa198; font-weight:600; }
-.chart { margin:0 0 1.3rem 0; }
-.bars { margin-top:.1rem; }
-.bar { margin-bottom:.85rem; }
-.bar-lab { display:flex; justify-content:space-between; align-items:baseline; gap:1rem;
-  font-size:16px; line-height:1.45; }
-.bar-lab span:first-child { overflow-wrap:anywhere; }
-.bar-lab span:last-child { color:#c9d1d9; font-variant-numeric:tabular-nums; flex:none; }
-.bar-track { height:10px; background:#21262d; border-radius:5px; margin-top:.35rem; overflow:hidden; }
-.bar-fill { height:100%; width:0; background:#5c6570; border-radius:5px; }
-.bar.picked .bar-fill { background:#79c0ff; }
-.bar.picked .bar-lab span:first-child { color:#f3f1ec; font-weight:600; }
-.callout { border-left:3px solid #79c0ff; background:#161b22; padding:1rem 1.2rem; border-radius:4px;
-  font-size:17px; line-height:1.55; }
+.block-container { padding-top: 2.2rem; padding-bottom: 4rem; max-width: 980px; }
+.page { font-size: 34px; font-weight: 600; line-height: 1.25; margin: 0 0 .4rem 0; }
+.title { font-size: 30px; font-weight: 600; line-height: 1.25; margin: 2.4rem 0 .35rem 0; }
+.ask { font-size: 18px; line-height: 1.5; margin: 0 0 1.2rem 0; }
+.lane-h { font-size: 22px; font-weight: 600; margin: 0 0 .15rem 0; }
+.lane-sub { color: #c9d1d9; font-size: 16px; line-height: 1.45; margin: 0 0 .15rem 0; }
+.outcome { font-size: 16px; font-weight: 600; margin: 0 0 1rem 0; }
+.kicker { color: #c9d1d9; font-size: 15px; letter-spacing: .04em; margin: 1.15rem 0 .25rem 0; }
+.action { font-size: 17px; font-weight: 600; line-height: 1.4; margin: .15rem 0 .55rem 0;
+  max-width: 220px; overflow-wrap: anywhere; }
+.chart { margin: 0 0 .7rem 0; max-width: 220px; }
+.bars { margin-top: .15rem; }
+.bar { margin-bottom: .45rem; }
+.bar-lab { display: flex; justify-content: space-between; gap: .6rem; font-size: 15px; line-height: 1.35; }
+.bar-lab span:first-child { overflow-wrap: anywhere; }
+.bar-lab span:last-child { color: #c9d1d9; font-variant-numeric: tabular-nums; flex: none; }
+.bar-track { height: 8px; background: #21262d; border-radius: 4px; margin-top: .2rem; overflow: hidden; }
+.bar-fill { height: 100%; background: #5c6570; border-radius: 4px; }
+.bar.picked .bar-fill { background: #79c0ff; }
+.bar.picked .bar-lab span:first-child { font-weight: 600; }
+.boxline { font-size: 15px; line-height: 1.4; margin: .1rem 0 .2rem 0; max-width: 220px; }
+.boxline b { font-weight: 600; }
+.note { color: #c9d1d9; font-size: 16px; line-height: 1.5; margin: 0 0 1rem 0; max-width: 40rem; }
+.pair { font-size: 17px; font-weight: 600; margin: 1.3rem 0 .2rem 0; }
+.judge { font-size: 15px; color: #c9d1d9; margin: .2rem 0 .4rem 0; max-width: 220px; }
+[data-testid="stImage"] { width: 200px !important; }
+[data-testid="stImage"] img { width: 200px !important; max-width: 200px !important; height: auto !important; }
 </style>
 """,
     unsafe_allow_html=True,
 )
 
 POINT = (255, 214, 10)
-CHOSEN = (88, 166, 255)
-QUESTIONS = {"kind": "Kind of action", "target": "Control to tap", "field": "Field", "text": "Words"}
+BOX_COLOR = (121, 192, 255)
+PHONE = 200
+QUESTIONS = {"kind": "Kind", "target": "Control", "field": "Field", "text": "Words", "action": "Choice"}
+WAY_THERE = "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
+WAY_BACK = "Change of plans. Show me the walk back."
 
 
 def esc(value) -> str:
     return html.escape(str(value))
 
 
-def fact(label: str, value: str, raw: bool = False) -> str:
-    shown = value if raw else esc(value)
-    return f"<div class='fact'><div class='k'>{esc(label)}</div><div class='v'>{shown}</div></div>"
-
-
-def png(img: Image.Image) -> bytes:
-    img = img.copy()
-    img.thumbnail((560, 1220))
+@st.cache_data(show_spinner=False)
+def phone_jpeg(
+    path: str,
+    x_pt: float | None,
+    y_pt: float | None,
+    kind: str,
+    direction: str | None,
+    box: tuple[float, float, float, float] | None,
+    point_px: tuple[float, float] | None = None,
+) -> bytes:
+    img = Image.open(path).convert("RGB")
+    draw = ImageDraw.Draw(img, "RGBA")
+    scale = img.width / 393.0
+    if point_px is not None:
+        _dot(draw, point_px[0], point_px[1], img.width / 400.0)
+    elif x_pt is not None and y_pt is not None:
+        cx, cy = x_pt * scale, y_pt * scale
+        if kind == "swipe":
+            _arrow(draw, cx, cy, direction != "down", scale)
+        else:
+            _dot(draw, cx, cy, scale)
+    if box is not None:
+        x, y, w, h = box
+        stroke = max(int(4 * scale), 4)
+        draw.rectangle((x * scale, y * scale, (x + w) * scale, (y + h) * scale), outline=BOX_COLOR, width=stroke)
+    img.thumbnail((PHONE * 2, PHONE * 5), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
-    img.save(buf, "JPEG", quality=88)
+    img.save(buf, "JPEG", quality=86)
     return buf.getvalue()
 
 
-WAY_THERE = "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
-WAY_BACK = "Change of plans. Show me the walk back."
+def _dot(draw: ImageDraw.ImageDraw, cx: float, cy: float, scale: float) -> None:
+    rad = 12 * scale
+    ring = (cx - rad * 1.7, cy - rad * 1.7, cx + rad * 1.7, cy + rad * 1.7)
+    draw.ellipse(ring, outline=POINT, width=max(int(3 * scale), 3))
+    draw.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=(*POINT, 235))
 
 
-def load_sections() -> dict[str, dict]:
-    root = ROOT / "walkthrough" / "results"
-    files = sorted(root.glob("*/results.json")) if root.exists() else []
-    found: dict[str, dict] = {}
-    for path in files:
-        data = json.loads(path.read_text())
-        key = data.get("section")
-        if key not in {"way_there", "way_back"}:
-            key = "way_back" if data.get("goal") == WAY_BACK else "way_there" if data.get("goal") == WAY_THERE else ""
-        if key:
-            found[key] = data
-    return found
+def _arrow(draw: ImageDraw.ImageDraw, cx: float, cy: float, up: bool, scale: float) -> None:
+    length = 78 * scale
+    wing = 16 * scale
+    end = cy - length if up else cy + length
+    draw.line((cx, cy, cx, end), fill=POINT, width=max(int(5 * scale), 4))
+    sign = 1 if up else -1
+    draw.polygon([(cx, end), (cx - wing, end + sign * wing), (cx + wing, end + sign * wing)], fill=POINT)
 
 
-def draw(frame: Path, row: dict) -> Image.Image:
-    img = Image.open(frame).convert("RGB")
-    d = ImageDraw.Draw(img, "RGBA")
-    scale = img.width / 400
-    point = row.get("point_px")
-    if point:
-        cx, cy, rad = point[0], point[1], 10 * scale
-        d.ellipse((cx - rad * 1.9, cy - rad * 1.9, cx + rad * 1.9, cy + rad * 1.9), outline=POINT, width=4)
-        d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=(*POINT, 235))
-    box = row.get("box") if isinstance(row.get("box"), dict) else None
-    if box and box.get("box_px"):
-        x, y, w, h = box["box_px"]
-        font = _font(int(16 * scale))
-        d.rectangle((x, y, x + w, y + h), outline=CHOSEN, width=max(int(3 * scale), 3))
-        d.text((x, max(0, y - 22 * scale)), "Box", fill=CHOSEN, font=font)
-    return img
-
-
-def bars(choices: list[dict]) -> str:
+def bars_html(groups: list[dict]) -> str:
     blocks = []
-    for ch in choices:
-        top = [alt for alt in ch.get("top") or [] if alt.get("probability") is not None]
-        if not top:
-            continue
+    for group in groups:
         rows = []
-        for alt in top:
-            width = max(0.0, min(float(alt["probability"]), 1.0)) * 100
-            picked = alt.get("option") == ch.get("choice")
-            cls = "bar picked" if picked else "bar"
-            label = str(alt.get("label") or alt.get("option") or "")
-            if "Coit Tower" in label:
+        for alt in group["rows"]:
+            if "Coit Tower" in alt["label"]:
                 continue
+            width = max(0.0, min(float(alt["probability"]), 1.0)) * 100
+            cls = "bar picked" if alt.get("picked") else "bar"
             rows.append(
-                f"<div class='{cls}'>"
-                f"<div class='bar-lab'><span>{esc(label)}</span>"
+                f"<div class='{cls}'><div class='bar-lab'><span>{esc(alt['label'])}</span>"
                 f"<span>{float(alt['probability']):.2f}</span></div>"
-                f"<div class='bar-track'><div class='bar-fill' style='width:{width:.1f}%'></div></div>"
-                "</div>"
+                f"<div class='bar-track'><div class='bar-fill' style='width:{width:.1f}%'></div></div></div>"
             )
-        title = QUESTIONS.get(ch.get("question", ""), ch.get("question", ""))
-        blocks.append(
-            f"<div class='chart'><div class='kicker'>{esc(title)}</div><div class='bars'>{''.join(rows)}</div></div>"
-        )
+        if not rows:
+            continue
+        title = QUESTIONS.get(group["question"], group["question"])
+        rows_html = "".join(rows)
+        chart = f"<div class='chart'><div class='kicker'>{esc(title)}</div><div class='bars'>{rows_html}</div></div>"
+        blocks.append(chart)
     return "".join(blocks)
 
 
-def decision(row: dict, way_back: bool) -> str:
-    action = row.get("action") or {}
-    body = f"<div class='action'>{esc(action.get('label') or 'No action')}</div>"
-    body += fact("Latency", f"{row['latency_s']:.2f} s")
-    cost = row.get("cost_usd")
-    body += fact("Estimated cost", f"${cost:.5f}" if cost is not None else "unknown")
-    judgment = row.get("judgment") or {}
-    if way_back:
-        word = "Would reverse the route" if judgment.get("correct") else "Would not reverse the route"
-    else:
-        if judgment.get("correct"):
-            word = "Moves toward walking directions"
-        else:
-            word = "Does not move toward walking directions"
-    tone = "hit" if judgment.get("correct") else "miss"
-    body += fact("Judgment", f"<span class='{tone}'>{esc(word)}</span>", raw=True)
-    if row.get("error"):
-        body += fact("Error", row["error"])
-    return body
-
-
-def box_step(row: dict) -> str:
-    box = row.get("box") if isinstance(row.get("box"), dict) else None
+def box_html(box: dict | None) -> str:
     if not box:
-        return "<div class='kicker'>2. Box</div><div class='action'>Box was not called</div>"
-    body = "<div class='kicker'>2. Box</div>"
+        return ""
+    parts = []
     if box.get("confidence") is not None:
-        body += fact("Box confidence", f"{float(box['confidence']):.2f}")
+        parts.append(f"confidence {float(box['confidence']):.2f}")
     if box.get("visible_probability") is not None:
-        body += fact("Visible", f"{float(box['visible_probability']):.2f}")
-    return body
+        parts.append(f"visible {float(box['visible_probability']):.2f}")
+    detail = esc(" · ".join(parts))
+    return f"<div class='boxline'><b>Box</b> {detail}</div>"
 
 
-def column(name: str, model: str, frame: Path, row: dict, way_back: bool, jev: bool) -> None:
+def show_frame(frame: dict) -> None:
+    note = f"<div class='kicker'>{esc(frame['note'])}</div>" if frame.get("note") else ""
+    st.markdown(f"{note}<div class='kicker'>Step {frame['index']}</div>", unsafe_allow_html=True)
+    blob = phone_jpeg(
+        str(frame["image"]),
+        frame.get("x_pt"),
+        frame.get("y_pt"),
+        frame.get("kind") or "",
+        frame.get("direction"),
+        frame.get("box_rect"),
+    )
+    st.image(blob, width=PHONE)
+    body = f"<div class='action'>{esc(frame['headline'])}</div>"
+    body += bars_html(frame.get("bars") or [])
+    body += box_html(frame.get("box"))
+    st.markdown(body, unsafe_allow_html=True)
+
+
+def show_column(trip: dict | None, received: str) -> None:
+    if not trip:
+        st.markdown("<div class='lane-h'>Missing run</div>", unsafe_allow_html=True)
+        return
     st.markdown(
-        f"<div class='lane-h'>{esc(name)}</div><div class='lane-sub'>{esc(model)}</div>",
+        f"<div class='lane-h'>{esc(_who(trip))}</div><div class='lane-sub'>{esc(received)}</div>",
         unsafe_allow_html=True,
     )
-    st.image(png(draw(frame, row if not jev else {**row, "box": None})), width="stretch")
-    if jev:
-        st.markdown("<div class='kicker'>1. Choice</div>", unsafe_allow_html=True)
-        chart = bars(row.get("choices") or [])
-        if chart:
-            st.markdown(chart, unsafe_allow_html=True)
-        st.markdown(decision(row, way_back), unsafe_allow_html=True)
-        st.markdown(box_step(row), unsafe_allow_html=True)
-        if isinstance(row.get("box"), dict) and row["box"].get("box_px"):
-            st.image(png(draw(frame, row)), width="stretch")
-    else:
-        st.markdown(decision(row, way_back), unsafe_allow_html=True)
 
 
-def section(title: str, data: dict | None, way_back: bool) -> None:
+def _who(trip: dict) -> str:
+    agent = trip.get("agent") or ""
+    name = "Jev" if agent.startswith("jev") else "Vision LLM"
+    model = trip.get("model") or ""
+    return f"{name} · {model}" if model else name
+
+
+def show_turn(title: str, goal: str, vision: dict | None, jev: dict | None) -> None:
     st.markdown(f"<div class='title'>{esc(title)}</div>", unsafe_allow_html=True)
-    if not data:
-        st.markdown("<div class='callout'>This part has not been run yet.</div>", unsafe_allow_html=True)
-        return
-    st.markdown(f"<div class='ask'>{esc(data['goal'])}</div>", unsafe_allow_html=True)
-    frame = ROOT / data["frame"]
+    st.markdown(f"<div class='ask'>{esc(goal)}</div>", unsafe_allow_html=True)
     left, right = st.columns(2, gap="large", vertical_alignment="top")
-    with left:
-        column("Vision LLM", data["models"]["vision"], frame, data["vision"], way_back, False)
-    with right:
-        column("Jev", data["models"]["jev"], frame, data["jev"], way_back, True)
+    pairs = ((left, vision), (right, jev))
+    for column, trip in pairs:
+        with column:
+            turn = _turn_named(trip, goal)
+            show_column(trip, column_line(None if trip is None else trip.get("agent")))
+            if turn:
+                st.markdown(f"<div class='outcome'>{esc(turn['outcome'])}</div>", unsafe_allow_html=True)
+                for frame in turn["frames"]:
+                    show_frame(frame)
 
 
-sections = load_sections()
+def _turn_named(trip: dict | None, goal: str) -> dict | None:
+    if not trip:
+        return None
+    for turn in trip["turns"]:
+        if turn["instruction"] == goal:
+            return turn
+    return None
+
+
+vision = load_trip(latest_shared_run("structured_llm") or "")
+jev = load_trip(latest_shared_run("jev_choice") or "")
 st.markdown("<div class='page'>Ferry Building to City Lights</div>", unsafe_allow_html=True)
 st.markdown(
-    "<div class='task'>Each section gives both models the same goal, the same screenshot, and the same control list. "
-    "The judgment was applied after they answered.</div>",
+    "<div class='note'>Both were given the screenshot and the tree.</div>",
     unsafe_allow_html=True,
 )
-section("Way there", sections.get("way_there"), False)
-section("Way back", sections.get("way_back"), True)
+show_turn("Way there", WAY_THERE, vision, jev)
+show_turn("Way back", WAY_BACK, vision, jev)

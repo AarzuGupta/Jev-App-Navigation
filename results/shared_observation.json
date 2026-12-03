@@ -1,0 +1,36 @@
+{
+  "journey": "dev-ferry-citylights",
+  "note": "Both models received the turn goal, the action history, the screenshot, and the same accessibility-tree candidate list.",
+  "runs": {
+    "vision": {
+      "dir": "runs/20261203T115202-structured_llm-dev-ferry-citylights",
+      "model": "gpt-6.2-sol",
+      "grades": {"turn_1": "pass", "turn_2": "pass", "journey": "pass"}
+    },
+    "jev": {
+      "dir": "runs/20261203T115438-jev_choice-dev-ferry-citylights",
+      "model": "jev-1.14.0",
+      "grades": {"turn_1": "pass", "turn_2": "fail", "journey": "fail"}
+    }
+  },
+  "sample_step": {
+    "vision": {
+      "step": "t1_s01",
+      "image_attached": true,
+      "image_px": [723, 1568],
+      "candidate_ids": 51,
+      "kinds": ["finish", "stuck", "swipe", "tap", "type_text"],
+      "state_keys": ["controls", "goal", "history"]
+    },
+    "jev": {
+      "step": "t1_s01",
+      "image_attached": true,
+      "images_header": true,
+      "image_px": [723, 1568],
+      "candidate_ids": 51,
+      "kinds": ["finish", "stuck", "swipe", "tap", "type_text"],
+      "state_keys": ["controls", "goal", "history"],
+      "box_calls": 0
+    }
+  }
+}
