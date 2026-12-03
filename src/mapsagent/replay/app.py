@@ -60,7 +60,7 @@ QUESTIONS = {"kind": "Kind", "target": "Control", "field": "Field", "text": "Wor
 WAY_THERE = "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
 WAY_BACK = "Change of plans. Show me the walk back."
 VISION_RUN = "20261203T115202-structured_llm-dev-ferry-citylights"
-JEV_RUN = "20261203T115438-jev_choice-dev-ferry-citylights"
+JEV_RUN = "20261203T122001-jev-dev-ferry-citylights"
 
 
 def esc(value) -> str:
@@ -208,7 +208,7 @@ vision = load_trip(VISION_RUN)
 jev = load_trip(JEV_RUN)
 st.markdown("<div class='page'>Ferry Building to City Lights</div>", unsafe_allow_html=True)
 st.markdown(
-    "<div class='note'>Both models were given the goal, the screenshot, and the same control list.</div>",
+    "<div class='note'>Jev may call Box when a chosen tap is below 0.35.</div>",
     unsafe_allow_html=True,
 )
 show_turn("Way there", WAY_THERE, vision, jev)

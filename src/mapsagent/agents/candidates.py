@@ -54,6 +54,8 @@ def build(
     fields = obs.fields
 
     kind = dict(prompts.JEV_KIND_CRITERIA)
+    # Box is a later call. The Choice request does not offer the hand-written lookup catalog.
+    kind.pop("visual_lookup", None)
     if not tappables:
         kind.pop("tap")
     if not (fields and spans):
@@ -72,7 +74,6 @@ def build(
     field_options = {c.id: c.describe() for c in fields}
     text_options = {f"s{i}": f"'{p}' (said in turn {t})" for i, (p, t) in enumerate(spans, start=1)}
     text_values = {f"s{i}": p for i, (p, _t) in enumerate(spans, start=1)}
-    lookup_options = dict(prompts.LOOKUP_CATALOG)
 
     questions: dict = {"kind": Choice(instructions=prompts.JEV_KIND_INSTRUCTIONS, criteria=kind)}
     if "tap" in kind:
@@ -80,10 +81,6 @@ def build(
     if "type_text" in kind:
         questions["field"] = Choice(instructions=prompts.JEV_FIELD_INSTRUCTIONS, criteria=field_options)
         questions["text"] = Choice(instructions=prompts.JEV_TEXT_INSTRUCTIONS, criteria=text_options)
-    questions["lookup"] = Choice(instructions=prompts.JEV_LOOKUP_INSTRUCTIONS, criteria=lookup_options)
-    questions["lookup_action"] = Choice(
-        instructions=prompts.JEV_LOOKUP_ACTION_INSTRUCTIONS, criteria=dict(prompts.LOOKUP_ACTIONS)
-    )
     questions["goal_met"] = Noul(instructions=prompts.JEV_GOAL_MET_INSTRUCTIONS)
 
     return StepQuestions(
@@ -94,5 +91,5 @@ def build(
         field_options=field_options if "type_text" in kind else {},
         text_options=text_options if "type_text" in kind else {},
         text_values=text_values,
-        lookup_options=lookup_options,
+        lookup_options={},
     )

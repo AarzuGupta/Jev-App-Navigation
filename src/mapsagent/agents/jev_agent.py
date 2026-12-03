@@ -1,12 +1,11 @@
-"""Workflow B: Jev decides from the accessibility tree, and the current screenshot is on the Choice call.
+"""Full Jev agent: Choice and Noul on the tree, then Box only for a low-probability tap.
 
-Per step, ONE request asks: kind (Choice), target (Choice over control ids), field + text (Choice over
-fields / phrases from the user's words), lookup (Choice over a generic UI catalog), goal_met (Noul).
-That request includes the step screenshot. A visual lookup is still a SECOND request (Box + Noul).
-Code then acts:
-- done is accepted only when goal_met clears a threshold (guards premature finish)
-- a tap whose target probability is low becomes a visual lookup instead
-- a visual lookup is a SECOND request (Box + Noul on the screenshot), counted separately
+Per step, ONE request asks kind, target, field, text, and goal_met. It includes the current screenshot
+and does not include the hand-written lookup catalog. Code then acts:
+- done is accepted only when goal_met clears the configured threshold
+- a tap whose target probability is below the configured cutoff is not executed; Box is a second call
+  whose description is that control's own label, value, and type
+- Box is used only when its visible probability and confidence clear the configured thresholds
 """
 
 from __future__ import annotations
@@ -16,9 +15,30 @@ from ..models.typesafe_io import JevClient
 from ..observe.frames import prepare_for_model
 from ..trace.schema import Action, Alternative, ChoiceSummary
 from ..trace.store import RunStore
-from . import candidates, prompts
+from . import candidates
 from .lookup import box_lookup
 from .loop import Decision, TurnContext
+
+# Written after a development screen was seen. They must not be sent.
+FORBIDDEN = ("drag handle", "three horizontal lines", "right end", "starting-point row")
+
+
+def ax_text(ctrl) -> str:
+    """Box description from the control's own accessibility text. No catalog sentence."""
+    parts = []
+    if ctrl.label:
+        parts.append(f"label '{ctrl.label}'")
+    if ctrl.value:
+        parts.append(f"value '{ctrl.value}'")
+    parts.append(f"type {ctrl.role}")
+    return ", ".join(parts)
+
+
+def _forbid(text: str) -> None:
+    low = text.lower()
+    found = [phrase for phrase in FORBIDDEN if phrase in low]
+    if found:
+        raise RuntimeError(f"request contains a hand-written phrase: {found}")
 
 
 def summarize(qid: str, ans, sq: candidates.StepQuestions, top_k: int = 3) -> ChoiceSummary:
@@ -58,18 +78,29 @@ class JevAgent:
         ref = store.save_sent_image(f"{ctx.name}_choice", sent, width, height)
         from typesafe_sdk import Image as JevImage
 
+        questions_log = {k: q.model_dump(mode="json", exclude_none=True) for k, q in sq.questions.items()}
+        candidate_ids = {
+            "kind": list(sq.kind_options),
+            "target": list(sq.target_options),
+            "field": list(sq.field_options),
+            "text": list(sq.text_options),
+        }
         state_log = {
             **sq.state,
             "screenshot": {"image": ref.path, "sha256": ref.sha256, "size": [width, height]},
             "image_attached": True,
+            "candidate_ids": candidate_ids,
         }
+        _forbid(str(state_log))
+        _forbid(str(questions_log))
         input_path = store.save_json(
             "obs",
             f"{ctx.name}_jev_input",
             {
                 "state": state_log,
                 "image_attached": True,
-                "questions": {k: q.model_dump(mode="json", exclude_none=True) for k, q in sq.questions.items()},
+                "candidate_ids": candidate_ids,
+                "questions": questions_log,
             },
         )
         dec = Decision(action=Action(kind="noop", label="noop"), observation_path=obs_path, model_input_path=input_path)
@@ -91,7 +122,7 @@ class JevAgent:
             return dec
 
         A = resp.answers
-        for qid in ("kind", "target", "field", "text", "lookup", "lookup_action"):
+        for qid in ("kind", "target", "field", "text"):
             if qid in A:
                 dec.choices.append(summarize(qid, A[qid], sq))
         goal_met = A["goal_met"].noul
@@ -104,8 +135,9 @@ class JevAgent:
             kind = max((k for k in kind_probs if k != "done"), key=lambda k: kind_probs[k])
         if kind == "tap" and "target" in A:
             t = A["target"]
-            if t.probabilities.get(t.choice, 0.0) < self.cfg["low_target_probability"]:
-                dec.flags.append("low_target_probability->visual_lookup")
+            probability = t.probabilities.get(t.choice, 0.0)
+            if probability < self.cfg["low_target_probability"]:
+                dec.flags.append(f"low_target_probability={probability:.2f}->box")
                 kind = "visual_lookup"
 
         win_w, win_h = snap.window
@@ -139,23 +171,29 @@ class JevAgent:
         elif kind == "dismiss_keyboard":
             dec.action = Action(kind="dismiss_keyboard", label="dismiss keyboard")
         elif kind == "visual_lookup":
-            key = A["lookup"].choice
-            desc = prompts.LOOKUP_CATALOG[key]
+            chosen = A["target"].choice if "target" in A else None
+            ctrl = obs.by_id(chosen) if chosen else None
+            if ctrl is None:
+                dec.error = "low-probability tap had no control to look up"
+                dec.action = Action(kind="stuck", label="box error")
+                return dec
+            desc = ax_text(ctrl)
+            _forbid(desc)
             res = box_lookup(
                 self.jev,
                 store,
                 snap.png,
                 snap.window,
-                key,
+                ctrl.id,
                 desc,
                 f"{ctx.name}_box",
                 self.cfg["box_min_visible"],
                 self.cfg["box_min_confidence"],
                 self.max_side,
             )
-            for c in res.calls:
-                store.add_call(c)
-                dec.call_ids.append(c.call_id)
+            for call in res.calls:
+                store.add_call(call)
+                dec.call_ids.append(call.call_id)
             dec.infer_s += res.infer_s
             if res.summary is None:
                 dec.error = f"jev_box failed: {res.error}"
@@ -163,17 +201,10 @@ class JevAgent:
                 return dec
             dec.box = res.summary
             dec.rects.append(res.summary.rect_pt)
+            dec.flags.append("box_accepted" if res.summary.accepted else "box_rejected")
             if res.summary.accepted:
                 x, y = res.summary.rect_pt.center
-                how = A["lookup_action"].choice if "lookup_action" in A else "tap"
-                if how == "tap":
-                    dec.action = Action(kind="tap", x_pt=x, y_pt=y, label=f"visual lookup: tap {key}")
-                else:
-                    d = "up" if how == "drag_up" else "down"
-                    dec.action = Action(
-                        kind="swipe", direction=d, x_pt=x, y_pt=y, label=f"visual lookup: drag {key} {d}"
-                    )
+                dec.action = Action(kind="tap", x_pt=x, y_pt=y, label=f"visual lookup: tap {ctrl.short()}")
             else:
-                dec.flags.append("lookup_rejected")
-                dec.action = Action(kind="noop", label=f"visual lookup: {key} not found")
+                dec.action = Action(kind="noop", label=f"visual lookup: {ctrl.short()} not found")
         return dec

@@ -131,13 +131,18 @@ def test_rejected_box_is_a_noop_not_a_tap(tmp_path):
     assert [c.label for c in rows] == ["My Location", "City Lights Bookstore"]  # nothing was swapped
 
 
-def test_visual_lookup_can_drag_the_found_control(tmp_path):
-    script = [step("visual_lookup", lookup="start_row_handle", lookup_action="drag_down"), box_answer(), step("stuck")]
-    run(tmp_path, directions_device(), script)
+def test_low_probability_box_uses_the_control_text(tmp_path):
     import json
 
+    script = [step("tap", target=("e1", 0.2)), box_answer(), step("stuck")]
+    _, _, jev = run(tmp_path, directions_device(), script)
+    assert "lookup" not in jev.asked[0][1] and "lookup_action" not in jev.asked[0][1]
     first = json.loads((tmp_path / "run" / "steps.jsonl").read_text().splitlines()[0])
-    a = first["action"]
-    assert a["kind"] == "swipe" and a["direction"] == "down"
-    x, y, w, h = SWAP_RECT
-    assert abs(a["x_pt"] - (x + w / 2)) < 1 and abs(a["y_pt"] - (y + h / 2)) < 1
+    desc = first["box"]["target_description"]
+    assert desc.startswith("label ") and "type " in desc
+    assert "drag handle" not in desc and "three horizontal lines" not in desc
+    assert first["box"]["accepted"] is True
+    assert first["action"]["kind"] == "tap"
+    logged = json.loads((tmp_path / "run" / first["model_input"]).read_text())
+    assert logged["image_attached"] is True
+    assert logged["candidate_ids"]["target"]

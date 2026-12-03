@@ -31,7 +31,8 @@ def test_spans_are_generic_across_place_pairs():
 def test_only_executable_kinds_offered():
     obs = filter_tree(XML)
     sq = build([T1], 0, obs, [], [])
-    assert {"tap", "type_text", "dismiss_keyboard", "visual_lookup", "done", "stuck"} <= set(sq.kind_options)
+    assert {"tap", "type_text", "dismiss_keyboard", "done", "stuck"} <= set(sq.kind_options)
+    assert "visual_lookup" not in sq.kind_options
     obs2 = filter_tree(XML.replace('type="XCUIElementTypeKeyboard"', 'type="XCUIElementTypeOther"'))
     assert "dismiss_keyboard" not in build([T1], 0, obs2, [], []).kind_options
 
@@ -41,5 +42,5 @@ def test_target_options_are_observation_ids_and_state_has_no_expected_answer():
     sq = build([T1, T2], 1, obs, ["tap 'Directions'"], ["tap 'Directions'"])
     assert set(sq.target_options) == {c.id for c in obs.tappables}
     assert sq.state["latest_request"] == T2
-    assert set(sq.questions) == {"kind", "target", "field", "text", "lookup", "lookup_action", "goal_met"}
+    assert set(sq.questions) == {"kind", "target", "field", "text", "goal_met"}
     assert "expect" not in str(sq.state).lower()
