@@ -457,8 +457,6 @@ def screenshot_vs_screenshot() -> None:
             with col:
                 img = Image.open(ROOT / it["frame"]).convert("RGB")
                 marks = []
-                for ex, ey, ew, eh in it.get("exclude_px", []):
-                    marks.append((Rect(x=ex, y=ey, w=ew, h=eh, source="ax"), "excluded", (240, 80, 80)))
                 if r.get("box_px"):
                     bx, by, bw, bh = r["box_px"]
                     marks.append((Rect(x=bx, y=by, w=bw, h=bh, source="box"), "Box result", BOX))
