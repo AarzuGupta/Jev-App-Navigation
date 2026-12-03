@@ -2,8 +2,8 @@
 
 uv run streamlit run src/mapsagent/replay/app.py
 
-Two comparisons, each pairing models that received the SAME input:
-- Text vs text: structured LLM (OpenAI, text only) vs Jev, same journey, both given controls as text.
+Two views:
+- Journey examples: one saved turn 1 and one saved turn 2, from real runs only.
 - Screenshot vs screenshot: vision LLM vs Jev Box on the identical image and target description (grounding test).
 """
 
@@ -22,7 +22,7 @@ from mapsagent.metrics.report import call_cost
 from mapsagent.replay.render import _font
 from mapsagent.settings import ROOT, load_settings
 from mapsagent.trace.schema import Rect, Step
-from mapsagent.trace.store import LoadedRun, find_runs
+from mapsagent.trace.store import LoadedRun
 
 st.set_page_config(page_title="Same input, two models", layout="wide")
 st.markdown(
@@ -63,12 +63,28 @@ hr { border-color:#30363d; margin: 1.4rem 0; }
     unsafe_allow_html=True,
 )
 
-OUTLINE, BOX, POINT, SKIPPED, TARGET = (88, 166, 255), (255, 123, 213), (255, 214, 10), (160, 168, 178), (46, 160, 67)
+OUTLINE, BOX, POINT, SKIPPED = (88, 166, 255), (255, 123, 213), (255, 214, 10), (160, 168, 178)
 NAMES = {
+    "baseline": "Screenshot LLM",
     "structured_llm": "OpenAI · structured LLM",
     "jev_choice": "Jev Choice",
     "jev": "Jev v1",
 }
+# One real run per model. Other repeats stay out of this view.
+EXAMPLES = (
+    (
+        "20261203T024025-baseline-dev-ferry-citylights",
+        "Given the screenshot at every decision",
+    ),
+    (
+        "20261203T005501-structured_llm-dev-ferry-citylights",
+        "Given the screen as text only, no image",
+    ),
+    (
+        "20261203T023146-jev-dev-ferry-citylights",
+        "Given the screen as text, asked as several Choice questions",
+    ),
+)
 RUNS_DIR = load_settings().runs_dir
 
 
@@ -93,15 +109,11 @@ def load(p: str) -> LoadedRun:
     return LoadedRun(Path(p))
 
 
-def meta(p: Path) -> dict:
-    return json.loads((p / "meta.json").read_text())
-
-
 with st.sidebar:
     st.markdown("### Comparison")
     comparison = st.radio(
         "Comparison",
-        ["Text vs text: OpenAI vs Jev", "Screenshot vs screenshot: vision LLM vs Jev Box"],
+        ["Journey examples", "Screenshot vs screenshot: vision LLM vs Jev Box"],
         label_visibility="collapsed",
     )
     st.markdown("### Layout")
@@ -185,6 +197,16 @@ def model_text(run: LoadedRun, step: Step) -> tuple[str, list[str]]:
     if "candidates" in data:
         lines = [f"{c['id']}  {c['description']}" for c in data["candidates"]]
         return f"{len(lines)} candidate actions (identical list for OpenAI and Jev Choice)", lines
+    if "user_text" in data:
+        try:
+            user = json.loads(data["user_text"])
+        except json.JSONDecodeError:
+            return "the screenshot and a text prompt", [data["user_text"]]
+        lines = [f"turn {t.get('turn')}: {t.get('user')}" for t in user.get("conversation", [])]
+        if user.get("latest_request"):
+            lines.append(f"latest request: {user['latest_request']}")
+        lines.extend(f"recent action: {a}" for a in user.get("recent_actions", []))
+        return "the screenshot, the conversation, and recent actions", lines
     ctrls = data["state"]["screen"]["controls_in_reading_order"]
     lines = []
     for c in ctrls:
@@ -251,132 +273,113 @@ def divergence(run: LoadedRun, step: Step) -> str | None:
     )
 
 
-def verdicts(run: LoadedRun) -> str:
+def turn_grade(run: LoadedRun, turn: int) -> str | None:
     if not run.grade:
-        done = ", ".join(f"turn {t.turn} {t.status}" for t in run.turns) or "no turns recorded"
-        return f"<span class='verdict'>Not graded ({esc(done)})</span>"
-    return "".join(
-        f"<span class='verdict {t.verdict}'>Turn {t.turn} verified: {t.verdict}</span>" for t in run.grade.turns
-    )
+        return None
+    graded = next((t for t in run.grade.turns if t.turn == turn), None)
+    return graded.verdict if graded else None
 
 
-def lane_header(run: LoadedRun) -> None:
+def example_step(run: LoadedRun, turn: int) -> Step | None:
+    """One decision that stands for this turn. A pass is never invented."""
+    steps = [s for s in run.steps if s.turn == turn]
+    if not steps:
+        return None
+    if run.meta.agent == "baseline" and turn == 2:
+        swipe = next((s for s in steps if s.action.kind == "swipe"), None)
+        if swipe is not None:
+            return swipe
+    if turn_grade(run, turn) == "pass":
+        done = next((s for s in reversed(steps) if s.action.kind == "finish"), None)
+        return done or steps[-1]
+    return steps[-1]
+
+
+def example_header(run: LoadedRun, blurb: str, turn: int) -> None:
     model = ", ".join(sorted({c.model_returned for c in run.calls if c.model_returned})) or "n/a"
+    verdict = turn_grade(run, turn)
+    badge = f"<span class='verdict {verdict}'>Turn {turn} verified: {esc(verdict)}</span>" if verdict else ""
     st.markdown(
         f"<div class='lane-h'>{esc(NAMES.get(run.meta.agent, run.meta.agent))}</div>"
-        f"<div class='lane-sub'>{esc(model)}<br>Given the screen as text only, no image</div>{verdicts(run)}",
+        f"<div class='lane-sub'>{esc(model)}<br>{esc(blurb)}</div>{badge}",
         unsafe_allow_html=True,
     )
 
 
-def render_decision(run: LoadedRun, step: Step) -> None:
+def render_example(run: LoadedRun, step: Step, blurb: str, turn: int) -> None:
+    example_header(run, blurb, turn)
+    st.image(png(draw_step(run, step)), width="stretch")
+    note = (
+        "This screenshot was sent to the model."
+        if run.meta.agent == "baseline"
+        else "Screen for reference. This image was not sent to the model."
+    )
+    st.markdown(f"<div class='note'>{note}</div>", unsafe_allow_html=True)
     summary, lines = model_text(run, step)
-    f_col, t_col = st.columns([1, 1], gap="medium")
-    f_col.image(png(draw_step(run, step)), width="stretch")
-    f_col.markdown(
-        "<div class='note'>Screen for reference. This image was not sent to the model.</div>", unsafe_allow_html=True
-    )
-    with t_col:
-        st.markdown("<div class='eyebrow'>Input</div>" + fact("Given", summary), unsafe_allow_html=True)
-        with st.expander("Show the full text it was given"):
-            st.markdown("<div class='ctl'>" + "<br>".join(esc(x) for x in lines) + "</div>", unsafe_allow_html=True)
-        st.markdown(
-            "<div class='eyebrow' style='margin-top:1rem'>Output</div>" + output_facts(run, step),
-            unsafe_allow_html=True,
-        )
-    c = divergence(run, step)
-    if c:
-        st.markdown(c, unsafe_allow_html=True)
+    st.markdown("<div class='eyebrow'>Input</div>" + fact("Given", summary), unsafe_allow_html=True)
+    with st.expander("Show the full text it was given"):
+        st.markdown("<div class='ctl'>" + "<br>".join(esc(x) for x in lines) + "</div>", unsafe_allow_html=True)
+    body = "<div class='eyebrow' style='margin-top:1rem'>Output</div>" + output_facts(run, step)
+    if step.reason:
+        body += fact("Reason", step.reason)
+    st.markdown(body, unsafe_allow_html=True)
+    if turn_grade(run, turn) == "fail":
+        stopped = next((t for t in run.turns if t.turn == turn and t.status == "action_limit"), None)
+        detail = " It stopped at the action limit." if stopped else ""
+        st.markdown(f"<div class='callout'>This turn failed.{detail}</div>", unsafe_allow_html=True)
+    callout = divergence(run, step)
+    if callout:
+        st.markdown(callout, unsafe_allow_html=True)
 
 
-def text_vs_text() -> None:
-    runs = [p for p in find_runs(RUNS_DIR) if meta(p)["mode"] == "live" and (p / "steps.jsonl").exists()]
-    left_all = [p for p in runs if meta(p)["agent"] == "structured_llm"]
-    right_all = [p for p in runs if meta(p)["agent"] in {"jev_choice", "jev"}]
-    journeys = sorted({meta(p)["journey_id"] for p in left_all} & {meta(p)["journey_id"] for p in right_all})
-    if not journeys:
+def journey_examples() -> None:
+    loaded: list[tuple[LoadedRun, str]] = []
+    missing = []
+    for name, blurb in EXAMPLES:
+        path = RUNS_DIR / name
+        if not (path / "steps.jsonl").exists():
+            missing.append(name)
+            continue
+        loaded.append((load(str(path)), blurb))
+    if missing:
         st.markdown(
-            "<div class='title'>No journey has both a structured-LLM run and a Jev run yet.</div>",
+            "<div class='callout'>A saved run this view needs is missing: " + esc(", ".join(missing)) + "</div>",
             unsafe_allow_html=True,
         )
+    if not loaded:
         return
 
-    def label(p: Path) -> str:
-        m = meta(p)
-        if (p / "grade.json").exists():
-            turns = json.loads((p / "grade.json").read_text())["turns"]
-            g = ", ".join(f"T{t['turn']} {t['verdict']}" for t in turns)
-        else:
-            g = "not graded"
-        who = {"structured_llm": "OpenAI", "jev_choice": "Jev Choice", "jev": "Jev v1"}.get(m["agent"], m["agent"])
-        return f"{who} · {p.name[9:11]}:{p.name[11:13]} · {g}"
-
-    with st.sidebar:
-        st.markdown("### Journey")
-        journey = st.selectbox("Journey", journeys, label_visibility="collapsed")
-        lefts = [p for p in left_all if meta(p)["journey_id"] == journey][::-1]
-        rights = sorted(
-            (p for p in right_all if meta(p)["journey_id"] == journey),
-            key=lambda p: (meta(p)["agent"] != "jev_choice", p.name),
-        )
-        st.markdown("### Left")
-        left_p = st.selectbox("Left", lefts, format_func=label, label_visibility="collapsed")
-        st.markdown("### Right")
-        right_p = st.selectbox("Right", rights, format_func=label, label_visibility="collapsed")
-    lanes = [load(str(left_p)), load(str(right_p))]
-
-    st.markdown("<div class='title'>Text vs text: same controls, two models</div>", unsafe_allow_html=True)
-    same = lanes[1].meta.agent == "jev_choice"
+    st.markdown("<div class='title'>One example of turn 1 and one example of turn 2</div>", unsafe_allow_html=True)
     st.markdown(
-        "<div class='sub'>Both models were given the screen as text, with no image. "
-        + (
-            "Jev Choice received the identical candidate list the OpenAI model received."
-            if same
-            else "This Jev v1 run used the eval.v1 format: the same filtered controls, but asked as several Choice "
-            "questions rather than one candidate list."
-        )
-        + "</div>",
+        "<div class='sub'>Each column is a single saved run on the Ferry Building to City Lights route. "
+        "Screenshot LLM saw the screen. The structured LLM and Jev were given the screen as text.</div>",
         unsafe_allow_html=True,
     )
-    st.markdown(f"<div class='eyebrow'>Journey: {esc(journey)}</div>", unsafe_allow_html=True)
-    for tr in lanes[0].turns:
-        st.markdown(f"<div class='prompt'><b>Turn {tr.turn}</b>“{esc(tr.instruction)}”</div>", unsafe_allow_html=True)
-    st.markdown("<hr>", unsafe_allow_html=True)
-
-    last = max(len(r.steps) for r in lanes) - 1
+    turns = [1, 2]
     if layout == "Step through":
-        i = player(f"tt_{left_p.name}_{right_p.name}", last)
-        cols = st.columns(2, gap="large")
-        for col, run in zip(cols, lanes, strict=True):
-            with col:
-                lane_header(run)
-                if i < len(run.steps):
-                    render_decision(run, run.steps[i])
-                else:
-                    st.markdown(
-                        f"<div class='sub'>This run ended after {len(run.steps)} decisions.</div>",
-                        unsafe_allow_html=True,
-                    )
-        return
-    head = st.columns(2, gap="large")
-    for col, run in zip(head, lanes, strict=True):
-        with col:
-            lane_header(run)
-    for k in range(last + 1):
+        turns = [turns[player("journey_examples", len(turns) - 1, noun="Turn")]]
+    for turn in turns:
+        instruction = next((t.instruction for run, _ in loaded for t in run.turns if t.turn == turn), "")
         st.markdown("<hr>", unsafe_allow_html=True)
-        row = st.columns(2, gap="large")
-        for col, run in zip(row, lanes, strict=True):
+        st.markdown(
+            f"<div class='prompt'><b>Turn {turn}</b>“{esc(instruction)}”</div>",
+            unsafe_allow_html=True,
+        )
+        cols = st.columns(len(loaded), gap="large")
+        for col, (run, blurb) in zip(cols, loaded, strict=True):
             with col:
-                if k < len(run.steps):
-                    render_decision(run, run.steps[k])
-                elif k == len(run.steps):
+                step = example_step(run, turn)
+                if step is None:
+                    example_header(run, blurb, turn)
                     st.markdown(
-                        f"<div class='sub'>This run ended after {len(run.steps)} decisions.</div>",
+                        f"<div class='sub'>This run has no turn {turn}.</div>",
                         unsafe_allow_html=True,
                     )
+                else:
+                    render_example(run, step, blurb, turn)
 
 
-def player(key: str, last: int) -> int:
+def player(key: str, last: int, noun: str = "Decision") -> int:
     if key not in st.session_state:
         st.session_state[key] = 0
     if st.session_state.pop(f"{key}_adv", False):
@@ -390,7 +393,7 @@ def player(key: str, last: int) -> int:
     b2.button("Forward", on_click=move, args=(1,), width="stretch")
     playing = b3.toggle("Play", value=False)
     b4.markdown(
-        f"<div class='step-no' style='padding-top:.5rem'>Decision {st.session_state[key] + 1} of {last + 1}</div>",
+        f"<div class='step-no' style='padding-top:.5rem'>{noun} {st.session_state[key] + 1} of {last + 1}</div>",
         unsafe_allow_html=True,
     )
     if playing and st.session_state[key] < last:
@@ -406,7 +409,7 @@ def screenshot_vs_screenshot() -> None:
     )
     st.markdown(
         "<div class='sub'>The vision LLM and Jev Box received the identical image and the identical target "
-        "description. The green outline is the target's tappable bounds, annotated before either model ran. "
+        "description. Each panel draws that model's own box, when it returned one, and its predicted point. "
         "Results are separate from journey completion.</div>",
         unsafe_allow_html=True,
     )
@@ -427,17 +430,20 @@ def screenshot_vs_screenshot() -> None:
             "Grounding run", res_dirs[::-1], format_func=lambda p: p.parent.name, label_visibility="collapsed"
         )
     data = json.loads(chosen.read_text())
-    st.markdown(fact("Summary", data.get("summary_text", "")), unsafe_allow_html=True)
-    if data.get("cost_note"):
-        st.markdown(fact("About cost", data["cost_note"]), unsafe_allow_html=True)
-    items = data["items"]
+    items = [it for it in data["items"] if int(it.get("repeat", 1)) == 1]
+    if not items:
+        st.markdown(
+            "<div class='callout'>This grounding run has no single example to show.</div>",
+            unsafe_allow_html=True,
+        )
+        return
     if layout == "Step through":
         i = player(f"gr_{chosen.parent.name}", len(items) - 1)
         items = [items[i]]
     for it in items:
         st.markdown("<hr>", unsafe_allow_html=True)
         st.markdown(
-            f"<div class='eyebrow'>{esc(it['id'])} · {esc(it['kind'])} · repeat {it.get('repeat', 1)}</div>",
+            f"<div class='eyebrow'>{esc(it['id'])} · {esc(it['kind'])}</div>",
             unsafe_allow_html=True,
         )
         st.markdown(fact("Target description given to both models", it["description"]), unsafe_allow_html=True)
@@ -446,8 +452,7 @@ def screenshot_vs_screenshot() -> None:
             r = it["results"][who]
             with col:
                 img = Image.open(ROOT / it["frame"]).convert("RGB")
-                tx, ty, tw, th = it["target_px"]
-                marks = [(Rect(x=tx, y=ty, w=tw, h=th, source="ax"), "target (annotated)", TARGET)]
+                marks = []
                 for ex, ey, ew, eh in it.get("exclude_px", []):
                     marks.append((Rect(x=ex, y=ey, w=ew, h=eh, source="ax"), "excluded", (240, 80, 80)))
                 if r.get("box_px"):
@@ -493,8 +498,8 @@ def screenshot_vs_screenshot() -> None:
                 t_col.markdown(facts_html, unsafe_allow_html=True)
 
 
-if comparison.startswith("Text"):
-    text_vs_text()
+if comparison.startswith("Journey"):
+    journey_examples()
 else:
     screenshot_vs_screenshot()
 
