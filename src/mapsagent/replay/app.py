@@ -2,9 +2,9 @@
 
 uv run streamlit run src/mapsagent/replay/app.py
 
-Two views:
-- Journey examples: one saved turn 1 and one saved turn 2, from real runs only.
-- Screenshot vs screenshot: vision LLM vs Jev Box on the identical image and target description (grounding test).
+Two same-input comparisons, both on Ferry Building → City Lights Bookstore:
+- Screenshot vs screenshot: vision LLM vs Jev Box, the identical image and target description.
+- Structured vs structured: structured LLM vs Jev Choice, both given controls as text.
 """
 
 from __future__ import annotations
@@ -79,22 +79,21 @@ NAMES = {
     "jev_choice": "Jev Choice",
     "jev": "Jev v1",
 }
-# One real run per model. Other repeats stay out of this view.
-EXAMPLES = (
-    (
-        "20261203T024025-baseline-dev-ferry-citylights",
-        "Given the screenshot at every decision",
-    ),
+# One saved text run each. The Jev run is the turn-1 pass; its turn 2 failed.
+STRUCTURED = (
     (
         "20261203T005501-structured_llm-dev-ferry-citylights",
-        "Given the screen as text only, no image",
+        "Given the screen as a list of controls, no image",
+        "OpenAI · structured LLM",
     ),
     (
         "20261203T023146-jev-dev-ferry-citylights",
-        "Given the screen as text, asked as several Choice questions",
+        "Given the screen as a list of controls, no image",
+        "Jev Choice",
     ),
 )
 RUNS_DIR = load_settings().runs_dir
+AFTER_DRAG = RUNS_DIR / "20261203T024025-baseline-dev-ferry-citylights" / "frames" / "t2_s01_post.png"
 
 
 def esc(s) -> str:
@@ -122,7 +121,10 @@ with st.sidebar:
     st.markdown("### Comparison")
     comparison = st.radio(
         "Comparison",
-        ["Journey examples", "Screenshot vs screenshot: vision LLM vs Jev Box"],
+        [
+            "Screenshot vs screenshot: vision LLM vs Jev Box",
+            "Structured vs structured: OpenAI vs Jev Choice",
+        ],
         label_visibility="collapsed",
     )
     st.markdown("### Layout")
@@ -325,30 +327,24 @@ def example_step(run: LoadedRun, turn: int) -> Step | None:
     return steps[-1]
 
 
-def example_header(run: LoadedRun, blurb: str, turn: int) -> None:
+def example_header(run: LoadedRun, blurb: str, turn: int, title: str | None = None) -> None:
     model = ", ".join(sorted({c.model_returned for c in run.calls if c.model_returned})) or "n/a"
     verdict = turn_grade(run, turn)
     badge = f"<span class='verdict {verdict}'>Turn {turn} verified: {esc(verdict)}</span>" if verdict else ""
+    name = title or NAMES.get(run.meta.agent, run.meta.agent)
     st.markdown(
-        f"<div class='lane-h'>{esc(NAMES.get(run.meta.agent, run.meta.agent))}</div>"
-        f"<div class='lane-sub'>{esc(model)}<br>{esc(blurb)}</div>{badge}",
+        f"<div class='lane-h'>{esc(name)}</div><div class='lane-sub'>{esc(model)}<br>{esc(blurb)}</div>{badge}",
         unsafe_allow_html=True,
     )
 
 
-def render_example(run: LoadedRun, step: Step, blurb: str, turn: int) -> None:
-    example_header(run, blurb, turn)
+def render_example(run: LoadedRun, step: Step, blurb: str, turn: int, title: str | None = None) -> None:
+    example_header(run, blurb, turn, title)
     st.image(png(draw_step(run, step)), width="stretch")
-    note = (
-        "This screenshot was sent to the model."
-        if run.meta.agent == "baseline"
-        else "Screen for reference. This image was not sent to the model."
+    st.markdown(
+        "<div class='note'>Screen for reference. This image was not sent to the model.</div>",
+        unsafe_allow_html=True,
     )
-    st.markdown(f"<div class='note'>{note}</div>", unsafe_allow_html=True)
-    if step.action.kind == "swipe" and step.post_frame:
-        after = Image.open(run.root / step.post_frame).convert("RGB")
-        st.image(png(after), width="stretch")
-        st.markdown("<div class='note'>Screen after the drag.</div>", unsafe_allow_html=True)
     summary, lines = model_text(run, step)
     st.markdown("<div class='eyebrow'>Input</div>" + fact("Given", summary), unsafe_allow_html=True)
     with st.expander("Show the full text it was given"):
@@ -366,15 +362,15 @@ def render_example(run: LoadedRun, step: Step, blurb: str, turn: int) -> None:
         st.markdown(callout, unsafe_allow_html=True)
 
 
-def journey_examples() -> None:
-    loaded: list[tuple[LoadedRun, str]] = []
+def structured_vs_structured() -> None:
+    loaded: list[tuple[LoadedRun, str, str]] = []
     missing = []
-    for name, blurb in EXAMPLES:
+    for name, blurb, title in STRUCTURED:
         path = RUNS_DIR / name
         if not (path / "steps.jsonl").exists():
             missing.append(name)
             continue
-        loaded.append((load(str(path)), blurb))
+        loaded.append((load(str(path)), blurb, title))
     if missing:
         st.markdown(
             "<div class='callout'>A saved run this view needs is missing: " + esc(", ".join(missing)) + "</div>",
@@ -383,34 +379,34 @@ def journey_examples() -> None:
     if not loaded:
         return
 
-    st.markdown("<div class='title'>One example of turn 1 and one example of turn 2</div>", unsafe_allow_html=True)
+    st.markdown("<div class='title'>Structured vs structured: same kind of control list</div>", unsafe_allow_html=True)
     st.markdown(
-        "<div class='sub'>Each column is a single saved run on the Ferry Building to City Lights route. "
-        "Screenshot LLM saw the screen. The structured LLM and Jev were given the screen as text.</div>",
+        "<div class='sub'>One turn 1 and one turn 2 on the Ferry Building to City Lights route. "
+        "Both models were given the screen as text. The phone image is a reference; it was not sent.</div>",
         unsafe_allow_html=True,
     )
     turns = [1, 2]
     if layout == "Step through":
-        turns = [turns[player("journey_examples", len(turns) - 1, noun="Turn")]]
+        turns = [turns[player("structured_turns", len(turns) - 1, noun="Turn")]]
     for turn in turns:
-        instruction = next((t.instruction for run, _ in loaded for t in run.turns if t.turn == turn), "")
+        instruction = next((t.instruction for run, _, _ in loaded for t in run.turns if t.turn == turn), "")
         st.markdown("<hr>", unsafe_allow_html=True)
         st.markdown(
             f"<div class='prompt'><b>Turn {turn}</b>“{esc(instruction)}”</div>",
             unsafe_allow_html=True,
         )
         cols = st.columns(len(loaded), gap="large")
-        for col, (run, blurb) in zip(cols, loaded, strict=True):
+        for col, (run, blurb, title) in zip(cols, loaded, strict=True):
             with col:
                 step = example_step(run, turn)
                 if step is None:
-                    example_header(run, blurb, turn)
+                    example_header(run, blurb, turn, title)
                     st.markdown(
                         f"<div class='sub'>This run has no turn {turn}.</div>",
                         unsafe_allow_html=True,
                     )
                 else:
-                    render_example(run, step, blurb, turn)
+                    render_example(run, step, blurb, turn, title)
 
 
 def player(key: str, last: int, noun: str = "Decision") -> int:
@@ -437,32 +433,38 @@ def player(key: str, last: int, noun: str = "Decision") -> int:
 
 
 # ====================================================================== screenshot vs screenshot
+def ferry_grounding() -> Path | None:
+    """Newest grounding results whose targets are the City Lights route, not another journey."""
+    root = ROOT / "grounding" / "results"
+    if not root.exists():
+        return None
+    found = []
+    for path in sorted(root.glob("*/results.json")):
+        data = json.loads(path.read_text())
+        descriptions = " ".join(it.get("description", "") for it in data.get("items", []))
+        if "City Lights" in descriptions and "Coit Tower" not in descriptions:
+            found.append(path)
+    return found[-1] if found else None
+
+
 def screenshot_vs_screenshot() -> None:
     st.markdown(
         "<div class='title'>Screenshot vs screenshot: same image, same description</div>", unsafe_allow_html=True
     )
     st.markdown(
-        "<div class='sub'>The vision LLM and Jev Box received the identical image and the identical target "
-        "description. Each panel draws that model's own box, when it returned one, and its predicted point. "
-        "Results are separate from journey completion.</div>",
+        "<div class='sub'>The vision LLM and Jev Box received the identical Ferry Building screenshot and the "
+        "identical target description. Each panel draws that model's predicted point. "
+        "Jev Box also draws its own box.</div>",
         unsafe_allow_html=True,
     )
-    res_dirs = (
-        sorted((ROOT / "grounding" / "results").glob("*/results.json"))
-        if (ROOT / "grounding" / "results").exists()
-        else []
-    )
-    if not res_dirs:
+    chosen = ferry_grounding()
+    if chosen is None:
         st.markdown(
-            "<div class='callout'>The grounding test has not been run yet, so there is nothing to show.</div>",
+            "<div class='callout'>The Ferry Building grounding test has not been run yet, "
+            "so there is nothing to show.</div>",
             unsafe_allow_html=True,
         )
         return
-    with st.sidebar:
-        st.markdown("### Grounding run")
-        chosen = st.selectbox(
-            "Grounding run", res_dirs[::-1], format_func=lambda p: p.parent.name, label_visibility="collapsed"
-        )
     data = json.loads(chosen.read_text())
     items = [it for it in data["items"] if int(it.get("repeat", 1)) == 1]
     if not items:
@@ -526,12 +528,23 @@ def screenshot_vs_screenshot() -> None:
                 if r.get("error"):
                     facts_html += fact("Error", r["error"])
                 t_col.markdown(facts_html, unsafe_allow_html=True)
+        if it["id"] == "reorder_handle" and AFTER_DRAG.exists():
+            st.markdown(
+                "<div class='eyebrow'>After the vision model dragged this handle</div>",
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                "<div class='sub'>On the journey, the vision model swiped the handle. "
+                "This is the next screen: City Lights Bookstore is above My Location.</div>",
+                unsafe_allow_html=True,
+            )
+            st.image(png(Image.open(AFTER_DRAG).convert("RGB")), width=360)
 
 
-if comparison.startswith("Journey"):
-    journey_examples()
-else:
+if comparison.startswith("Screenshot"):
     screenshot_vs_screenshot()
+else:
+    structured_vs_structured()
 
 if st.session_state.pop("_play_pending", False):
     time.sleep(1.6)
