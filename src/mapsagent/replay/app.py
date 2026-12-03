@@ -57,6 +57,15 @@ section[data-testid="stSidebar"] h3 { font-size:15px !important; letter-spacing:
 .note { color:#c9d1d9; font-size:15px; margin:.3rem 0 .8rem 0; }
 .ctl { font-family: ui-monospace, Menlo, monospace; font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
 .hit { color:#7ee2a8; font-weight:600; } .miss { color:#ffa198; font-weight:600; }
+.bars { margin-top:.35rem; }
+.bar { margin-bottom:.55rem; }
+.bar-lab { display:flex; justify-content:space-between; gap:.7rem; font-size:15px; line-height:1.35; }
+.bar-lab span:first-child { overflow-wrap:anywhere; }
+.bar-lab span:last-child { color:#c9d1d9; font-variant-numeric:tabular-nums; flex:none; }
+.bar-track { height:8px; background:#21262d; border-radius:4px; margin-top:.22rem; overflow:hidden; }
+.bar-fill { height:100%; width:0; background:#484f58; border-radius:4px; }
+.bar.picked .bar-fill { background:#79c0ff; }
+.bar.picked .bar-lab span:first-child { color:#79c0ff; font-weight:600; }
 hr { border-color:#30363d; margin: 1.4rem 0; }
 </style>
 """,
@@ -215,6 +224,22 @@ def model_text(run: LoadedRun, step: Step) -> tuple[str, list[str]]:
     return f"{len(lines)} on-screen controls, answered through several Choice questions (eval.v1 format)", lines
 
 
+def prob_bars(ch) -> str:
+    """Horizontal bars for a saved Choice distribution. The chosen option is the bright bar."""
+    rows = []
+    for alt in ch.top:
+        width = max(0.0, min(float(alt.probability), 1.0)) * 100
+        picked = alt.option == ch.choice
+        cls = "bar picked" if picked else "bar"
+        rows.append(
+            f"<div class='{cls}'>"
+            f"<div class='bar-lab'><span>{esc(alt.label)}</span><span>{alt.probability:.2f}</span></div>"
+            f"<div class='bar-track'><div class='bar-fill' style='width:{width:.1f}%'></div></div>"
+            "</div>"
+        )
+    return "<div class='bars'>" + "".join(rows) + "</div>"
+
+
 def output_facts(run: LoadedRun, step: Step) -> str:
     out = [f"<div class='step-no'>Turn {step.turn} · decision {step.index}</div>"]
     out.append(f"<div class='action'>{esc(step.action.label)}</div>")
@@ -230,6 +255,11 @@ def output_facts(run: LoadedRun, step: Step) -> str:
     }
     for ch in step.choices:
         if ch.question not in shown:
+            continue
+        if ch.probability is not None and ch.question in {"kind", "target"} and ch.top:
+            out.append(fact(names[ch.question], prob_bars(ch), raw=True))
+            if ch.confidence is not None:
+                out.append(fact("Confidence", f"{ch.confidence:.2f}"))
             continue
         if ch.probability is None:
             out.append(fact(names[ch.question], ch.choice_label))
@@ -493,8 +523,6 @@ def screenshot_vs_screenshot() -> None:
                 facts_html += fact(
                     "Estimated cost", f"${r['cost_usd']:.5f}" if r.get("cost_usd") is not None else "unknown"
                 )
-                facts_html += fact("Tokens in / out", f"{r.get('input_tokens')} / {r.get('output_tokens')}")
-                facts_html += fact("Called first", "yes" if it.get("called_first") == who else "no")
                 if r.get("error"):
                     facts_html += fact("Error", r["error"])
                 t_col.markdown(facts_html, unsafe_allow_html=True)
