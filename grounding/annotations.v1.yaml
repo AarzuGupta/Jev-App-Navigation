@@ -1,10 +1,12 @@
-# Grounding set v1. Written and committed before either model was called on these frames.
+# Grounding set v1. Written before either model was called on these frames.
 #
-# Every frame is a real screenshot copied unchanged from the run named in `source`.
-# Screenshot size is 1178x2556 px; the iOS window is 393x852 pt, so px = pt * 1178/393.
+# Every frame is a real screenshot copied unchanged from the Ferry Building → City Lights
+# development route (the same journey the replay shows). Screenshot size is 1178x2556 px;
+# the iOS window is 393x852 pt, so px = pt * 1178/393.
 # `target_pt` is the tappable area [x, y, w, h] in points. A prediction is a hit when its centre lies
 # inside `target_pt` and outside every `exclude_pt` rect.
 # The same `description` string is sent to the vision LLM and to Jev Box, with the same image.
+# The bounds are not sent to either model.
 version: grounding.v1
 window_pt: [393, 852]
 screenshot_px: [1178, 2556]
@@ -12,15 +14,15 @@ items:
   - id: search_field
     kind: easy
     frame: frames/search_field.png
-    source: runs/eval-20261202T221907/20261202T223917-baseline-ho-dragongate-coittower/frames/t1_s01_pre.png
+    source: runs/20261203T024025-baseline-dev-ferry-citylights/frames/t1_s01_pre.png
     description: the search field
     target_pt: [16, 485, 315, 37]
-    bounds_from: accessibility tree, SearchField MapsSearchTextField
+    bounds_from: accessibility tree, SearchField MapsSearchTextField (label "Apple Maps")
 
   - id: walk_button
     kind: easy
     frame: frames/walk_button.png
-    source: runs/20261202T220855-jev-dev-ferry-citylights/frames/t1_s03_pre.png
+    source: runs/20261203T024025-baseline-dev-ferry-citylights/frames/t1_s04_pre.png
     description: the control that selects walking as the travel mode
     target_pt: [90, 434, 65, 39]
     bounds_from: accessibility tree, Button WalkButton
@@ -28,35 +30,37 @@ items:
   - id: result_row
     kind: ambiguous
     frame: frames/result_row.png
-    source: runs/eval-20261202T221907/20261202T223833-jev-ho-dragongate-coittower/frames/t1_s02_pre.png
-    description: the Coit Tower search result row (not its "Featured in 3 Guides" link)
-    target_pt: [16, 153, 337, 63]
+    source: runs/20261203T024025-baseline-dev-ferry-citylights/frames/t1_s03_pre.png
+    description: the City Lights Bookstore search result row (not its "Featured in 4 Guides" link)
+    target_pt: [16, 153, 361, 111]
     exclude_pt:
       - [56, 197, 162, 19]
     bounds_from: >-
-      accessibility tree, Button AutocompleteResultContents; the nested Button MultipleCuratedGuidesButton
-      opens the Guides sheet instead of the place, so it is excluded
+      accessibility tree, Button AutocompleteResultContents for City Lights Bookstore; the nested
+      Button MultipleCuratedGuidesButton ("Featured in 4 Guides") opens the Guides sheet instead
+      of the place, so it is excluded
     why: >-
-      tapping the nested Guides link here sent Jev v1 to the Guides sheet in run 223833
-      (build_notes.md divergence evidence)
+      tapping that Guides link opened the sheet in runs/20261203T024731-jev-dev-ferry-citylights,
+      and Jev then scrolled until it gave up
 
   - id: guides_close
     kind: divergence
     frame: frames/guides_close.png
-    source: runs/20261203T005334-structured_llm-dev-ferry-citylights/frames/t1_s03_pre.png
+    source: runs/20261203T024731-jev-dev-ferry-citylights/frames/t1_s03_pre.png
     description: the close (X) button of the frontmost card
     target_pt: [331, 69, 62, 62]
     bounds_from: accessibility tree, Button CardButtonActionButton (label "close")
-    why: on this sheet Jev v1 chose scroll_down (0.37) although its target Choice ranked close at 0.91
+    why: this is the Featured in 4 Guides sheet from the City Lights result, where that Jev run got stuck
 
   - id: reorder_handle
     kind: divergence
     frame: frames/reorder_handle.png
-    source: runs/eval-20261202T221907/20261202T223917-baseline-ho-dragongate-coittower/frames/t2_s01_pre.png
+    source: runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png
     description: >-
       the drag handle (three horizontal lines) at the right end of the route's starting-point row
     target_pt: [330, 513, 47, 45]
     bounds_from: >-
       not in the accessibility tree; area of the RoutePlanningWaypointCell "My Location" (16,513,361,45)
-      to the right of its TextField (64..330 pt); the glyph was checked visually inside this box
+      to the right of its TextField (64..330 pt); the glyph was checked visually inside this box.
+      The row below is City Lights Bookstore, so this is the outbound route before the drag.
     why: reversing the route needs this handle and only a visual lookup can find it (build_notes.md #12, #14)

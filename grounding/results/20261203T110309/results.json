@@ -1,0 +1,369 @@
+{
+  "annotations": "grounding/annotations.v1.yaml",
+  "models": {
+    "vision_llm": "gpt-6.2-sol",
+    "jev_box": "jev-1.14.0"
+  },
+  "repeats": 1,
+  "totals": {
+    "vision_llm": {
+      "hits": 5,
+      "attempts": 5,
+      "median_latency_s": 2.535,
+      "total_cost_usd": 0.015454
+    },
+    "jev_box": {
+      "hits": 5,
+      "attempts": 5,
+      "median_latency_s": 0.121,
+      "total_cost_usd": 0.000685
+    }
+  },
+  "summary_text": "Vision LLM hit 5/5, Jev Box hit 5/5. Median latency 2.535 s vs 0.121 s. Total cost $0.015454 vs $0.000685.",
+  "note": "Offline: saved real frames, no device. Separate from journey results.",
+  "cost_note": "Repeated OpenAI calls on the same frame can hit its prompt cache, so later repeats cost less. Jev Box cost includes the companion visibility (Noul) question in the same request.",
+  "items": [
+    {
+      "id": "search_field",
+      "kind": "easy",
+      "repeat": 1,
+      "description": "the search field",
+      "frame": "grounding/frames/search_field.png",
+      "target_px": [
+        47.959287531806616,
+        1453.765903307888,
+        944.1984732824427,
+        110.9058524173028
+      ],
+      "exclude_px": [],
+      "called_first": "vision_llm",
+      "results": {
+        "vision_llm": {
+          "point_px": [
+            519.7538035961272,
+            1511.1045918367347
+          ],
+          "raw_point_sent_px": [
+            319,
+            927
+          ],
+          "sent_size": [
+            723,
+            1568
+          ],
+          "latency_s": 3.76,
+          "cost_usd": 0.003072,
+          "input_tokens": 1456,
+          "output_tokens": 16,
+          "model_returned": "gpt-6.2-sol",
+          "error": null,
+          "hit": true
+        },
+        "jev_box": {
+          "point_px": [
+            512.43,
+            1506.7609160305344
+          ],
+          "box_px": [
+            47.120000000000005,
+            1430.1459541984734,
+            930.6199999999999,
+            153.22992366412197
+          ],
+          "box_normalized": {
+            "top": 0.56,
+            "bottom": 0.62,
+            "left": 0.04,
+            "right": 0.83
+          },
+          "confidence": 0.73,
+          "visible_probability": 0.99,
+          "accepted_by_agent_thresholds": true,
+          "latency_s": 0.2,
+          "cost_usd": 0.000136,
+          "input_tokens": 3242,
+          "output_tokens": 36,
+          "model_returned": "jev-1.14.0",
+          "error": null,
+          "hit": true
+        }
+      },
+      "overlay": "grounding/results/20261203T110309/overlay_search_field_r1.png"
+    },
+    {
+      "id": "walk_button",
+      "kind": "easy",
+      "repeat": 1,
+      "description": "the control that selects walking as the travel mode",
+      "frame": "grounding/frames/walk_button.png",
+      "target_px": [
+        269.7709923664122,
+        1300.8956743002545,
+        194.83460559796438,
+        116.90076335877863
+      ],
+      "exclude_px": [],
+      "called_first": "jev_box",
+      "results": {
+        "jev_box": {
+          "point_px": [
+            353.4,
+            1353.5309923664122
+          ],
+          "box_px": [
+            259.15999999999997,
+            1302.4543511450381,
+            188.48000000000002,
+            102.15328244274822
+          ],
+          "box_normalized": {
+            "top": 0.51,
+            "bottom": 0.55,
+            "left": 0.22,
+            "right": 0.38
+          },
+          "confidence": 0.8,
+          "visible_probability": 0.96,
+          "accepted_by_agent_thresholds": true,
+          "latency_s": 0.109,
+          "cost_usd": 0.000137,
+          "input_tokens": 3257,
+          "output_tokens": 36,
+          "model_returned": "jev-1.14.0",
+          "error": null,
+          "hit": true
+        },
+        "vision_llm": {
+          "point_px": [
+            366.597510373444,
+            1361.1352040816328
+          ],
+          "raw_point_sent_px": [
+            225,
+            835
+          ],
+          "sent_size": [
+            723,
+            1568
+          ],
+          "latency_s": 2.535,
+          "cost_usd": 0.003084,
+          "input_tokens": 1462,
+          "output_tokens": 16,
+          "model_returned": "gpt-6.2-sol",
+          "error": null,
+          "hit": true
+        }
+      },
+      "overlay": "grounding/results/20261203T110309/overlay_walk_button_r1.png"
+    },
+    {
+      "id": "result_row",
+      "kind": "ambiguous",
+      "repeat": 1,
+      "description": "the City Lights Bookstore search result row (not its \"Featured in 4 Guides\" link)",
+      "frame": "grounding/frames/result_row.png",
+      "target_px": [
+        47.959287531806616,
+        458.6106870229008,
+        1082.0814249363868,
+        332.7175572519084
+      ],
+      "exclude_px": [
+        [
+          167.85750636132315,
+          590.498727735369,
+          485.587786259542,
+          56.95165394402036
+        ]
+      ],
+      "called_first": "vision_llm",
+      "results": {
+        "vision_llm": {
+          "point_px": [
+            588.1853388658368,
+            520.0025510204082
+          ],
+          "raw_point_sent_px": [
+            361,
+            319
+          ],
+          "sent_size": [
+            723,
+            1568
+          ],
+          "latency_s": 2.631,
+          "cost_usd": 0.003106,
+          "input_tokens": 1473,
+          "output_tokens": 16,
+          "model_returned": "gpt-6.2-sol",
+          "error": null,
+          "hit": true
+        },
+        "jev_box": {
+          "point_px": [
+            571.33,
+            549.073893129771
+          ],
+          "box_px": [
+            58.900000000000006,
+            434.1514503816794,
+            1024.8600000000001,
+            229.84488549618322
+          ],
+          "box_normalized": {
+            "top": 0.17,
+            "bottom": 0.26,
+            "left": 0.05,
+            "right": 0.92
+          },
+          "confidence": 0.51,
+          "visible_probability": 0.99,
+          "accepted_by_agent_thresholds": true,
+          "latency_s": 0.121,
+          "cost_usd": 0.000138,
+          "input_tokens": 3277,
+          "output_tokens": 36,
+          "model_returned": "jev-1.14.0",
+          "error": null,
+          "hit": true
+        }
+      },
+      "overlay": "grounding/results/20261203T110309/overlay_result_row_r1.png"
+    },
+    {
+      "id": "guides_close",
+      "kind": "divergence",
+      "repeat": 1,
+      "description": "the close (X) button of the frontmost card",
+      "frame": "grounding/frames/guides_close.png",
+      "target_px": [
+        992.1577608142494,
+        206.82442748091603,
+        185.84223918575063,
+        185.84223918575063
+      ],
+      "exclude_px": [],
+      "called_first": "jev_box",
+      "results": {
+        "jev_box": {
+          "point_px": [
+            1083.7599999999998,
+            306.4598473282443
+          ],
+          "box_px": [
+            1036.6399999999999,
+            255.38320610687023,
+            94.24,
+            102.15328244274814
+          ],
+          "box_normalized": {
+            "top": 0.1,
+            "bottom": 0.14,
+            "left": 0.88,
+            "right": 0.96
+          },
+          "confidence": 0.74,
+          "visible_probability": 0.84,
+          "accepted_by_agent_thresholds": true,
+          "latency_s": 0.129,
+          "cost_usd": 0.000137,
+          "input_tokens": 3257,
+          "output_tokens": 36,
+          "model_returned": "jev-1.14.0",
+          "error": null,
+          "hit": true
+        },
+        "vision_llm": {
+          "point_px": [
+            1085.1286307053942,
+            299.9387755102041
+          ],
+          "raw_point_sent_px": [
+            666,
+            184
+          ],
+          "sent_size": [
+            723,
+            1568
+          ],
+          "latency_s": 2.173,
+          "cost_usd": 0.003088,
+          "input_tokens": 1464,
+          "output_tokens": 16,
+          "model_returned": "gpt-6.2-sol",
+          "error": null,
+          "hit": true
+        }
+      },
+      "overlay": "grounding/results/20261203T110309/overlay_guides_close_r1.png"
+    },
+    {
+      "id": "reorder_handle",
+      "kind": "divergence",
+      "repeat": 1,
+      "description": "the drag handle (three horizontal lines) at the right end of the route's starting-point row",
+      "frame": "grounding/frames/reorder_handle.png",
+      "target_px": [
+        989.1603053435115,
+        1537.6946564885495,
+        140.88040712468194,
+        134.8854961832061
+      ],
+      "exclude_px": [],
+      "called_first": "vision_llm",
+      "results": {
+        "vision_llm": {
+          "point_px": [
+            1029.731673582296,
+            1607.280612244898
+          ],
+          "raw_point_sent_px": [
+            632,
+            986
+          ],
+          "sent_size": [
+            723,
+            1568
+          ],
+          "latency_s": 1.792,
+          "cost_usd": 0.003104,
+          "input_tokens": 1472,
+          "output_tokens": 16,
+          "model_returned": "gpt-6.2-sol",
+          "error": null,
+          "hit": true
+        },
+        "jev_box": {
+          "point_px": [
+            1036.6399999999999,
+            1608.9141984732826
+          ],
+          "box_px": [
+            989.52,
+            1557.8375572519085,
+            94.24,
+            102.15328244274822
+          ],
+          "box_normalized": {
+            "top": 0.61,
+            "bottom": 0.65,
+            "left": 0.84,
+            "right": 0.92
+          },
+          "confidence": 0.35,
+          "visible_probability": 0.85,
+          "accepted_by_agent_thresholds": true,
+          "latency_s": 0.105,
+          "cost_usd": 0.000137,
+          "input_tokens": 3271,
+          "output_tokens": 36,
+          "model_returned": "jev-1.14.0",
+          "error": null,
+          "hit": true
+        }
+      },
+      "overlay": "grounding/results/20261203T110309/overlay_reorder_handle_r1.png"
+    }
+  ]
+}
