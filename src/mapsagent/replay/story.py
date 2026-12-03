@@ -144,6 +144,25 @@ def bar_groups(choices: list[dict], kind: str) -> list[dict]:
     return groups
 
 
+def step_model_latency(step: dict, calls_by_id: dict[str, dict]) -> dict | None:
+    """Model-call time for one step, taken only from recorded call latencies.
+
+    The total includes a Box call when that call is in the trace. Missing calls are left out.
+    """
+    matched = []
+    for call_id in step.get("call_ids") or []:
+        call = calls_by_id.get(call_id)
+        if not call or call.get("latency_s") is None:
+            continue
+        matched.append(call)
+    if not matched:
+        return None
+    box_calls = [call for call in matched if call.get("purpose") == "jev_box"]
+    total = sum(float(call["latency_s"]) for call in matched)
+    box_s = sum(float(call["latency_s"]) for call in box_calls) if box_calls else None
+    return {"latency_s": total, "box_s": box_s}
+
+
 def _outcome(turn: dict, grade: dict | None) -> str:
     if turn.get("status") == "action_limit":
         return "Hit the action limit"
@@ -162,6 +181,7 @@ def load_trip(run_id: str) -> dict | None:
         return None
     meta = _read_json(root / "meta.json")
     grades = {item["turn"]: item for item in _read_json(root / "grade.json").get("turns", [])}
+    calls = {call["call_id"]: call for call in _jsonl(root / "calls.jsonl") if call.get("call_id")}
     steps = _jsonl(root / "steps.jsonl")
     frames = []
     for index, step in enumerate(steps):
@@ -171,6 +191,7 @@ def load_trip(run_id: str) -> dict | None:
         action = step.get("action") or {}
         box = step.get("box") if isinstance(step.get("box"), dict) else None
         rect = box.get("rect_pt") if box else None
+        timing = step_model_latency(step, calls)
         frames.append(
             {
                 "turn": step["turn"],
@@ -185,6 +206,8 @@ def load_trip(run_id: str) -> dict | None:
                 "bars": bar_groups(step.get("choices") or [], action.get("kind") or ""),
                 "box": box,
                 "box_rect": (rect["x"], rect["y"], rect["w"], rect["h"]) if rect else None,
+                "latency_s": None if timing is None else timing["latency_s"],
+                "box_s": None if timing is None else timing["box_s"],
             }
         )
     turns = []

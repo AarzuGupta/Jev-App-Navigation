@@ -18,36 +18,54 @@ st.set_page_config(page_title="Ferry Building to City Lights", layout="wide")
 st.markdown(
     """
 <style>
-html, body, .stApp { font-size: 16px; }
-.stApp { background:#0d1117; }
-.stApp p, .stApp span, .stApp label, .stApp div, .stApp li { color:#f3f1ec; }
+html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"],
+[data-testid="stToolbar"], [data-testid="stDecoration"], section.main, .block-container {
+  background: #000000 !important; color: #ffffff !important;
+}
+.stApp, .stApp p, .stApp span, .stApp label, .stApp div, .stApp li, .stMarkdown { color: #ffffff; }
 .block-container { padding-top: 2.2rem; padding-bottom: 4rem; max-width: 1680px; }
-.page { font-size: 34px; font-weight: 600; line-height: 1.25; margin: 0 0 .4rem 0; }
-.title { font-size: 30px; font-weight: 600; line-height: 1.25; margin: 2.2rem 0 .35rem 0; }
-.ask { font-size: 18px; line-height: 1.5; margin: 0 0 1rem 0; }
-.lane-h { font-size: 20px; font-weight: 600; margin: 0; }
-.outcome { font-size: 15px; color: #c9d1d9; margin: .25rem 0 0 0; }
-.kicker { color: #c9d1d9; font-size: 15px; letter-spacing: .04em; margin: .15rem 0 .2rem 0; }
-.action { font-size: 15px; font-weight: 600; line-height: 1.35; margin: .4rem 0 .35rem 0;
+.page { font-size: 34px; font-weight: 600; line-height: 1.25; margin: 0 0 .4rem 0; color: #ffffff; }
+.title { font-size: 30px; font-weight: 600; line-height: 1.25; margin: 2.2rem 0 .35rem 0; color: #ffffff; }
+.ask { font-size: 18px; line-height: 1.5; margin: 0 0 1rem 0; color: #ffffff; }
+.lane-h { font-size: 20px; font-weight: 600; margin: 0; color: #ffffff; }
+.outcome { font-size: 15px; color: #ffffff; margin: .25rem 0 0 0; }
+.kicker { color: #ffffff; font-size: 15px; letter-spacing: .04em; margin: .15rem 0 .2rem 0; }
+.action { font-size: 15px; font-weight: 600; line-height: 1.35; margin: .4rem 0 .35rem 0; color: #ffffff;
   width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chart { margin: 0 0 .55rem 0; width: 200px; }
 .bars { margin-top: .15rem; }
 .bar { margin-bottom: .45rem; }
-.bar-lab { display: flex; justify-content: space-between; gap: .6rem; font-size: 15px; line-height: 1.35; }
+.bar-lab { display: flex; justify-content: space-between; gap: .6rem; font-size: 15px;
+  line-height: 1.35; color: #ffffff; }
+.bar-lab span { color: #ffffff; }
 .bar-lab span:first-child { overflow-wrap: anywhere; }
-.bar-lab span:last-child { color: #c9d1d9; font-variant-numeric: tabular-nums; flex: none; }
-.bar-track { height: 8px; background: #21262d; border-radius: 4px; margin-top: .2rem; overflow: hidden; }
-.bar-fill { height: 100%; background: #5c6570; border-radius: 4px; }
-.bar.picked .bar-fill { background: #79c0ff; }
+.bar-lab span:last-child { font-variant-numeric: tabular-nums; flex: none; }
+.bar-track { height: 8px; background: #333333; border-radius: 4px; margin-top: .2rem; overflow: hidden; }
+.bar-fill { height: 100%; background: #9a9a9a; border-radius: 4px; }
+.bar.picked .bar-fill { background: #ffffff; }
 .bar.picked .bar-lab span:first-child { font-weight: 600; }
-.boxline { font-size: 15px; line-height: 1.4; margin: .1rem 0 .2rem 0; width: 200px; }
+.boxline { font-size: 15px; line-height: 1.4; margin: .1rem 0 .2rem 0; width: 200px; color: #ffffff; }
 .boxline b { font-weight: 600; }
-.note { color: #c9d1d9; font-size: 16px; line-height: 1.5; margin: 0 0 1rem 0; max-width: 48rem; }
+.note { color: #ffffff; font-size: 16px; line-height: 1.5; margin: 0 0 1rem 0; max-width: 48rem; }
 .strip { display: grid; grid-template-rows: auto auto; grid-template-columns: 150px;
   grid-auto-columns: 214px; grid-auto-flow: column; column-gap: 16px; row-gap: 22px;
   overflow-x: auto; align-items: start; padding-bottom: 1.1rem; }
-.who { position: sticky; left: 0; z-index: 2; background: #0d1117; align-self: start; padding-top: .4rem; }
+.who { position: sticky; left: 0; z-index: 2; background: #000000; align-self: start; padding-top: .4rem; }
 img.phone { width: 200px; height: auto; display: block; border-radius: 16px; }
+.timeline { display: flex; gap: 16px; align-items: stretch; margin: .2rem 0 1.4rem 0; }
+.tnames { width: 150px; flex: none; display: flex; flex-direction: column; gap: 8px; }
+.tname { height: 52px; display: flex; align-items: center; font-size: 16px; font-weight: 600; color: #ffffff; }
+.tscroll { overflow-x: auto; flex: 1; min-width: 0; }
+.ttrack { display: flex; height: 52px; margin-bottom: 8px; }
+.ttrack:last-child { margin-bottom: 0; }
+.seg { flex: none; height: 52px; box-sizing: border-box; background: #ffffff; color: #000000;
+  border-right: 2px solid #000000; padding: 4px 6px; overflow: hidden; display: flex;
+  flex-direction: column; justify-content: center; }
+.seg .num, .seg .sec { color: #000000; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.seg .num { font-weight: 700; }
+.seg-meter { display: flex; height: 6px; margin-top: 3px; background: #ffffff; }
+.seg-meter i { display: block; height: 100%; background: #000000; }
+.seg-meter i.box { background: #1a6cff; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -170,6 +188,57 @@ def card(frame: dict | None, jev: bool) -> str:
     return f"<div class='card'>{body}</div>"
 
 
+def _seconds(value: float) -> str:
+    return f"{value:.2f}s"
+
+
+def timeline(vision_frames: list[dict], jev_frames: list[dict]) -> str:
+    """Two tracks on one scale. Segment width is that step's recorded model-call time."""
+    labeled = [("Vision LLM", vision_frames), ("Jev", jev_frames)]
+    recorded = [
+        float(frame["latency_s"])
+        for _, frames in labeled
+        for frame in frames
+        if frame.get("latency_s") is not None
+    ]
+    if not recorded:
+        return ""
+    smallest = min(recorded)
+    scale = (78.0 / smallest) if smallest > 0 else 78.0
+    names = []
+    tracks = []
+    for name, frames in labeled:
+        names.append(f"<div class='tname'>{esc(name)}</div>")
+        parts = []
+        for frame in frames:
+            latency = frame.get("latency_s")
+            if latency is None:
+                continue
+            width = float(latency) * scale
+            box_s = frame.get("box_s")
+            label = f"{frame['index']} · {_seconds(float(latency))}"
+            meter = ""
+            if box_s is not None and float(latency) > 0:
+                label = f"{label} · Box"
+                share = max(0.0, min(float(box_s) / float(latency), 1.0)) * 100
+                meter = (
+                    "<div class='seg-meter'>"
+                    f"<i style='width:{100 - share:.2f}%'></i>"
+                    f"<i class='box' style='width:{share:.2f}%'></i></div>"
+                )
+            parts.append(
+                f"<div class='seg' style='width:{width:.2f}px' title='{esc(label)}'>"
+                f"<div class='num'>{esc(frame['index'])}</div>"
+                f"<div class='sec'>{esc(label.split(' · ', 1)[1])}</div>{meter}</div>"
+            )
+        tracks.append(f"<div class='ttrack'>{''.join(parts)}</div>")
+    return (
+        "<div class='timeline'>"
+        f"<div class='tnames'>{''.join(names)}</div>"
+        f"<div class='tscroll'>{''.join(tracks)}</div></div>"
+    )
+
+
 def who(name: str, outcome: str) -> str:
     return f"<div class='who'><div class='lane-h'>{esc(name)}</div><div class='outcome'>{esc(outcome)}</div></div>"
 
@@ -202,6 +271,11 @@ def show_turn(title: str, goal: str, vision: dict | None, jev: dict | None) -> N
         cells.append(card(vframes[index] if index < len(vframes) else None, False))
         cells.append(card(jframes[index] if index < len(jframes) else None, True))
     st.markdown(f"<div class='strip'>{''.join(cells)}</div>", unsafe_allow_html=True)
+    vframes = left["frames"] if left else []
+    jframes = right["frames"] if right else []
+    bar = timeline(vframes, jframes)
+    if bar:
+        st.markdown(bar, unsafe_allow_html=True)
 
 
 vision = load_trip(VISION_RUN)
