@@ -56,6 +56,8 @@ items:
     kind: divergence
     frame: frames/reorder_handle.png
     source: runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png
+    # Shown and sent. The description below is the scoring region only; it is not the prompt.
+    prompt: Change of plans. Show me the walk back.
     description: >-
       the drag handle (three horizontal lines) at the right end of the route's starting-point row
     target_pt: [330, 513, 47, 45]

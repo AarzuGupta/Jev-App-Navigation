@@ -104,6 +104,151 @@ def box_result(jev, store: RunStore, png: bytes, window, key: str, description: 
     }
 
 
+USER_TURN = "Change of plans. Show me the walk back."
+REORDER_FRAME = ROOT / "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png"
+# The hand-written handle sentence must not be sent. These phrases are the check.
+_FORBIDDEN = ("drag handle", "three horizontal lines", "right end", "starting-point row")
+
+
+def _forbid(text: str) -> None:
+    low = text.lower()
+    found = [p for p in _FORBIDDEN if p in low]
+    if found:
+        raise RuntimeError(f"prompt contains a hand-written handle phrase: {found}")
+
+
+def run_reorder_user_turn(s) -> Path:
+    """One vision call and one Jev Box call on the pre-drag frame.
+
+    Both receive that screenshot and the user's turn, and not the catalog sentence.
+    """
+    from .agents.prompts import BASELINE_SCHEMA
+    from .models.openai_io import OpenAIVision
+    from .models.typesafe_io import JevClient
+
+    _forbid(USER_TURN)
+    if not REORDER_FRAME.exists():
+        raise RuntimeError(f"missing frame {REORDER_FRAME}")
+    cfg = eval_config()
+    ann = yaml.safe_load((GROUNDING / "annotations.v1.yaml").read_text())
+    item = next(it for it in ann["items"] if it["id"] == "reorder_handle")
+    if item.get("prompt") != USER_TURN:
+        raise RuntimeError("reorder_handle prompt is not the user's turn")
+    window = tuple(ann["window_pt"])
+    png = REORDER_FRAME.read_bytes()
+    out = GROUNDING / "results" / time.strftime("%Y%m%dT%H%M%S")
+    store = RunStore(out)
+    llm = OpenAIVision(s.baseline_model or "", s.openai_api_key, s.baseline_reasoning_effort)
+    jev = JevClient(cfg["models"]["jev"], s.typesafe_api_key)
+
+    sent, w, h = prepare_for_model(png, s.image_max_side)
+    ref = store.save_sent_image("vision_reorder_user_turn", sent, w, h)
+    system = (
+        f"The attached image is an iPhone screenshot, {w} pixels wide and {h} pixels tall. "
+        "The user message is the request. Return the next action."
+    )
+    _forbid(system)
+    raw, call = llm.ask_json("reorder_user_turn", system, USER_TURN, sent, ref, BASELINE_SCHEMA, "phone_action")
+    store.add_call(call)
+    scr_w, scr_h = Image.open(io.BytesIO(png)).size
+    point = None
+    if raw and raw.get("x") is not None and raw.get("y") is not None:
+        point = [raw["x"] * scr_w / w, raw["y"] * scr_h / h]
+    k = scr_w / window[0]
+    target_px = _px(item["target_pt"], k)
+    vision = {
+        "action": raw.get("action") if raw else None,
+        "direction": raw.get("direction") if raw else None,
+        "text": raw.get("text") if raw else None,
+        "reason": raw.get("reason") if raw else None,
+        "response": raw,
+        "point_px": point,
+        "raw_point_sent_px": [raw["x"], raw["y"]] if point else None,
+        "sent_size": [w, h],
+        "latency_s": round(call.latency_s, 3),
+        "cost_usd": _cost([call]),
+        "input_tokens": call.input_tokens,
+        "output_tokens": call.output_tokens,
+        "model_returned": call.model_returned,
+        "error": call.error,
+        "hit": is_hit(tuple(point) if point else None, target_px, []),
+    }
+
+    from typesafe_sdk import Box, Noul
+    from typesafe_sdk import Image as JevImage
+
+    box_sent, bw, bh = prepare_for_model(png, s.image_max_side)
+    box_ref = store.save_sent_image("box_reorder_user_turn", box_sent, bw, bh)
+    _forbid(USER_TURN)
+    questions = {"target": Box(instructions=USER_TURN), "visible": Noul(instructions=USER_TURN)}
+    resp, calls = jev.ask(
+        purpose="jev_box",
+        state={"screen": JevImage(box_sent)},
+        state_for_log={"screen": {"image": box_ref.path, "sha256": box_ref.sha256, "size": [bw, bh]}},
+        questions=questions,
+        images=[box_ref],
+    )
+    for c in calls:
+        store.add_call(c)
+    jev_res: dict = {
+        "latency_s": round(sum(c.latency_s for c in calls), 3),
+        "cost_usd": _cost(calls),
+        "input_tokens": sum(c.input_tokens or 0 for c in calls),
+        "output_tokens": sum(c.output_tokens or 0 for c in calls),
+        "model_returned": calls[-1].model_returned if calls else None,
+        "error": None if resp is not None else (calls[-1].error if calls else "no call"),
+        "point_px": None,
+        "box_px": None,
+        "confidence": None,
+        "visible_probability": None,
+    }
+    if resp is not None:
+        from .geometry import box_to_rect
+
+        box_ans = resp.answers["target"]
+        visible = resp.answers["visible"].noul
+        edges = box_ans.box.model_dump()
+        rect = box_to_rect(edges, *window, confidence=box_ans.confidence)
+        box_px = [rect.x * k, rect.y * k, rect.w * k, rect.h * k]
+        centre = (box_px[0] + box_px[2] / 2, box_px[1] + box_px[3] / 2)
+        jev_res.update(
+            {
+                "point_px": [centre[0], centre[1]],
+                "box_px": box_px,
+                "box_normalized": edges,
+                "confidence": box_ans.confidence,
+                "visible_probability": visible,
+                "accepted_by_agent_thresholds": visible >= cfg["jev"]["box_min_visible"]
+                and (box_ans.confidence or 0.0) >= cfg["jev"]["box_min_confidence"],
+                "hit": is_hit(centre, target_px, []),
+            }
+        )
+    else:
+        jev_res["hit"] = None
+
+    summary = {
+        "annotations": "grounding/annotations.v1.yaml",
+        "models": {"vision_llm": s.baseline_model, "jev_box": cfg["models"]["jev"]},
+        "repeats": 1,
+        "note": "Reorder card only. Both models received the screenshot and the user's turn.",
+        "items": [
+            {
+                "id": "reorder_handle",
+                "kind": item["kind"],
+                "repeat": 1,
+                "prompt": USER_TURN,
+                "frame": "grounding/frames/reorder_handle.png",
+                "source_frame": "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png",
+                "target_px": target_px,
+                "exclude_px": [],
+                "results": {"vision_llm": vision, "jev_box": jev_res},
+            }
+        ],
+    }
+    (out / "results.json").write_text(json.dumps(summary, indent=2, default=str))
+    return out
+
+
 def run_grounding(s, repeats: int = 1) -> Path:
     from .models.openai_io import OpenAIVision
     from .models.typesafe_io import JevClient
@@ -124,22 +269,22 @@ def run_grounding(s, repeats: int = 1) -> Path:
             target_px = _px(it["target_pt"], k)
             exclude_px = [_px(e, k) for e in it.get("exclude_pt", [])]
             tag = f"{it['id']}_r{r + 1}"
+            text = it["prompt"] if it.get("prompt") else it["description"]
             order = ["vision_llm", "jev_box"] if (r + i) % 2 == 0 else ["jev_box", "vision_llm"]
             results: dict[str, dict] = {}
             for who in order:
                 if who == "vision_llm":
-                    results[who] = vision_result(llm, store, png, it["description"], tag, s.image_max_side)
+                    results[who] = vision_result(llm, store, png, text, tag, s.image_max_side)
                 else:
-                    results[who] = box_result(
-                        jev, store, png, window, it["id"], it["description"], tag, cfg, s.image_max_side
-                    )
+                    results[who] = box_result(jev, store, png, window, it["id"], text, tag, cfg, s.image_max_side)
                 results[who]["hit"] = is_hit(results[who]["point_px"], target_px, exclude_px)
             items.append(
                 {
                     "id": it["id"],
                     "kind": it["kind"],
                     "repeat": r + 1,
-                    "description": it["description"],
+                    "prompt": it.get("prompt"),
+                    "description": None if it.get("prompt") else it["description"],
                     "frame": str((GROUNDING / it["frame"]).relative_to(ROOT)),
                     "target_px": target_px,
                     "exclude_px": exclude_px,

@@ -30,43 +30,47 @@ st.markdown(
 <style>
 html, body, .stApp { font-size: 17px; }
 .stApp { background:#0d1117; }
-.stApp p, .stApp span, .stApp label, .stApp div, .stApp li { color:#f2f2f2; }
+.stApp p, .stApp span, .stApp label, .stApp div, .stApp li { color:#f3f1ec; }
 section[data-testid="stSidebar"] { background:#161b22; }
-section[data-testid="stSidebar"] * { color:#f2f2f2 !important; font-size:16px; }
-section[data-testid="stSidebar"] h3 { font-size:15px !important; letter-spacing:.1em; text-transform:uppercase;
-  color:#c9d1d9 !important; margin-top:1.2rem; }
-.block-container { padding-top: 2rem; max-width: 1560px; }
-.eyebrow { color:#c9d1d9; font-size:15px; letter-spacing:.12em; text-transform:uppercase; margin:.2rem 0 .4rem 0; }
-.title { font-size:28px; font-weight:600; margin:0 0 .3rem 0; }
-.sub { color:#c9d1d9; font-size:16px; margin-bottom:1rem; line-height:1.5; }
-.prompt { font-size:21px; line-height:1.5; margin:.2rem 0 .6rem 0; }
-.prompt b { color:#c9d1d9; font-weight:500; margin-right:.6rem; }
-.lane-h { font-size:23px; font-weight:600; margin:0; }
-.lane-sub { color:#c9d1d9; font-size:16px; margin:.25rem 0 .7rem 0; line-height:1.5; }
-.verdict { display:inline-block; padding:.2rem .7rem; border-radius:6px; font-size:15px; margin:0 .4rem .4rem 0;
+section[data-testid="stSidebar"] * { color:#f3f1ec !important; font-size:16px; }
+section[data-testid="stSidebar"] h3 { font-size:15px !important; letter-spacing:.08em; text-transform:uppercase;
+  color:#c9d1d9 !important; margin-top:1.4rem; }
+.block-container { padding-top: 2.4rem; padding-bottom: 4rem; max-width: 1680px; }
+.eyebrow { color:#c9d1d9; font-size:15px; letter-spacing:.08em; text-transform:uppercase; margin:0 0 .7rem 0; }
+.title { font-size:32px; font-weight:600; line-height:1.25; margin:0 0 .6rem 0; color:#f3f1ec; }
+.task { font-size:18px; line-height:1.55; margin:0 0 .4rem 0; max-width:48rem; color:#f3f1ec; }
+.detail { color:#c9d1d9; font-size:17px; line-height:1.55; margin:.35rem 0 0 0; max-width:46rem; }
+.turn { margin:2.8rem 0 1.2rem; padding-top:1.6rem; border-top:1px solid #2d333b; }
+.kicker { color:#c9d1d9; font-size:15px; letter-spacing:.08em; text-transform:uppercase; margin:0 0 .45rem 0; }
+.ask { font-size:24px; font-weight:600; line-height:1.4; margin:0; color:#f3f1ec; overflow-wrap:anywhere; }
+.lane-h { font-size:22px; font-weight:600; margin:1.3rem 0 .25rem 0; color:#f3f1ec; }
+.lane-sub { color:#c9d1d9; font-size:16px; margin:0 0 .9rem 0; line-height:1.5; }
+.verdict { display:inline-block; padding:.25rem .75rem; border-radius:6px; font-size:15px; margin:.35rem .4rem 0 0;
   border:1px solid #484f58; }
 .verdict.pass { border-color:#2ea043; } .verdict.fail { border-color:#da3633; }
-.step-no { color:#79c0ff; font-size:15px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:.4rem; }
-.action { font-size:21px; font-weight:600; line-height:1.4; margin-bottom:1rem; overflow-wrap:anywhere; }
-.fact { margin-bottom:.9rem; }
-.fact .k { color:#c9d1d9; font-size:15px; margin-bottom:.15rem; }
+.step-no { color:#c9d1d9; font-size:15px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:.4rem; }
+.action { font-size:22px; font-weight:600; line-height:1.4; margin:0 0 1.15rem 0; overflow-wrap:anywhere;
+  color:#f3f1ec; }
+.action.hit { color:#7ee2a8; } .action.miss { color:#ffa198; }
+.fact { margin:0 0 1.05rem 0; }
+.fact .k { color:#c9d1d9; font-size:15px; margin-bottom:.2rem; }
 .fact .v { font-size:17px; line-height:1.5; overflow-wrap:anywhere; }
-.alt { font-size:16px; line-height:1.5; overflow-wrap:anywhere; }
-.callout { border-left:3px solid #79c0ff; background:#161b22; padding:.9rem 1.1rem; border-radius:4px;
-  margin:.6rem 0 1rem 0; font-size:17px; line-height:1.55; }
-.note { color:#c9d1d9; font-size:15px; margin:.3rem 0 .8rem 0; }
-.ctl { font-family: ui-monospace, Menlo, monospace; font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+.callout { border-left:3px solid #79c0ff; background:#161b22; padding:1rem 1.2rem; border-radius:4px;
+  margin:1rem 0 1.4rem 0; font-size:17px; line-height:1.55; }
+.note { color:#c9d1d9; font-size:15px; line-height:1.45; margin:.55rem 0 0 0; }
+.ctl { font-family: ui-monospace, Menlo, monospace; font-size:15px; line-height:1.65; overflow-wrap:anywhere; }
 .hit { color:#7ee2a8; font-weight:600; } .miss { color:#ffa198; font-weight:600; }
-.bars { margin-top:.35rem; }
-.bar { margin-bottom:.55rem; }
-.bar-lab { display:flex; justify-content:space-between; gap:.7rem; font-size:15px; line-height:1.35; }
+.chart { margin:0 0 1.4rem 0; }
+.bars { margin-top:.1rem; }
+.bar { margin-bottom:.85rem; }
+.bar-lab { display:flex; justify-content:space-between; align-items:baseline; gap:1rem;
+  font-size:16px; line-height:1.45; }
 .bar-lab span:first-child { overflow-wrap:anywhere; }
 .bar-lab span:last-child { color:#c9d1d9; font-variant-numeric:tabular-nums; flex:none; }
-.bar-track { height:8px; background:#21262d; border-radius:4px; margin-top:.22rem; overflow:hidden; }
-.bar-fill { height:100%; width:0; background:#484f58; border-radius:4px; }
+.bar-track { height:10px; background:#21262d; border-radius:5px; margin-top:.35rem; overflow:hidden; }
+.bar-fill { height:100%; width:0; background:#5c6570; border-radius:5px; }
 .bar.picked .bar-fill { background:#79c0ff; }
-.bar.picked .bar-lab span:first-child { color:#79c0ff; font-weight:600; }
-hr { border-color:#30363d; margin: 1.4rem 0; }
+.bar.picked .bar-lab span:first-child { color:#f3f1ec; font-weight:600; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -226,69 +230,71 @@ def model_text(run: LoadedRun, step: Step) -> tuple[str, list[str]]:
     return f"{len(lines)} on-screen controls, answered through several Choice questions (eval.v1 format)", lines
 
 
-def prob_bars(ch) -> str:
-    """Horizontal bars for a saved Choice distribution. The chosen option is the bright bar."""
-    rows = []
-    for alt in ch.top:
-        width = max(0.0, min(float(alt.probability), 1.0)) * 100
-        picked = alt.option == ch.choice
+def hbars(rows: list[tuple[str, float, bool]]) -> str:
+    """Horizontal bars. `picked` marks the option the model actually chose."""
+    parts = []
+    for label, value, picked in rows:
+        width = max(0.0, min(float(value), 1.0)) * 100
         cls = "bar picked" if picked else "bar"
-        rows.append(
+        parts.append(
             f"<div class='{cls}'>"
-            f"<div class='bar-lab'><span>{esc(alt.label)}</span><span>{alt.probability:.2f}</span></div>"
+            f"<div class='bar-lab'><span>{esc(label)}</span><span>{value:.2f}</span></div>"
             f"<div class='bar-track'><div class='bar-fill' style='width:{width:.1f}%'></div></div>"
             "</div>"
         )
-    return "<div class='bars'>" + "".join(rows) + "</div>"
+    return "<div class='bars'>" + "".join(parts) + "</div>"
 
 
-def output_facts(run: LoadedRun, step: Step) -> str:
-    out = [f"<div class='step-no'>Turn {step.turn} · decision {step.index}</div>"]
-    out.append(f"<div class='action'>{esc(step.action.label)}</div>")
-    if run.meta.agent == "structured_llm":
-        out.append(fact("Probability", "None returned (the OpenAI API gives no probability)"))
-    shown = {"type_text": {"kind", "field", "text", "action"}}.get(step.action.kind, {"kind", "target", "action"})
-    names = {
-        "kind": "Kind of action",
-        "target": "Control to tap",
-        "field": "Field",
-        "text": "Words",
-        "action": "Chosen candidate",
-    }
+def choice_charts(step: Step) -> str:
+    """Kind and target distributions only, and only when the trace saved them."""
+    titles = {"kind": "Kind of action", "target": "Control to tap"}
+    blocks = []
     for ch in step.choices:
-        if ch.question not in shown:
+        title = titles.get(ch.question)
+        if title is None or ch.probability is None or not ch.top:
             continue
-        if ch.probability is not None and ch.question in {"kind", "target"} and ch.top:
-            out.append(fact(names[ch.question], prob_bars(ch), raw=True))
-            if ch.confidence is not None:
-                out.append(fact("Confidence", f"{ch.confidence:.2f}"))
+        rows = [
+            (alt.label, float(alt.probability), alt.option == ch.choice)
+            for alt in ch.top
+            if alt.probability is not None
+        ]
+        if not rows:
             continue
-        if ch.probability is None:
-            out.append(fact(names[ch.question], ch.choice_label))
-            continue
-        out.append(fact(names[ch.question], ch.choice_label))
-        out.append(fact("Probability", f"{ch.probability:.2f}"))
-        out.append(fact("Confidence", f"{ch.confidence:.2f}"))
-        if len(ch.top) > 1:
-            alts = "".join(f"<div class='alt'>{a.probability:.2f} — {esc(a.label)}</div>" for a in ch.top[1:3])
-            out.append(fact("Next alternatives", alts, raw=True))
-    if step.box:
-        out.append(
-            fact(
-                "Visual lookup (Box)",
-                f"{step.box.target_description}: {'accepted' if step.box.accepted else 'rejected'}",
-            )
-        )
-    first = min(s.t_start for s in run.steps if s.turn == step.turn)
-    this = calls_of(run, step.call_ids)
-    upto = calls_of(run, [c for s in run.steps if (s.turn, s.index) <= (step.turn, step.index) for c in s.call_ids])
-    out.append(fact("Model time for this decision", f"{step.timings.get('infer', 0):.2f} s"))
-    out.append(fact("Elapsed in this turn", f"{step.t_end - first:.1f} s"))
-    out.append(fact("Estimated cost of this decision", money(this)))
-    out.append(fact("Estimated cost so far", money(upto)))
-    out.append(fact("Model calls so far", str(len(upto))))
-    out.append(fact("Images sent so far", str(sum(len(c.images_sent) for c in upto))))
-    return "".join(out)
+        blocks.append(f"<div class='chart'><div class='eyebrow'>{esc(title)}</div>{hbars(rows)}</div>")
+    return "".join(blocks)
+
+
+def box_charts(result: dict) -> str:
+    """Jev Box scores the API actually returned. Missing fields are left out."""
+    rows = []
+    if result.get("confidence") is not None:
+        rows.append(("Box confidence", float(result["confidence"]), True))
+    if result.get("visible_probability") is not None:
+        rows.append(("Visible", float(result["visible_probability"]), True))
+    if not rows:
+        return ""
+    return f"<div class='chart'><div class='eyebrow'>Scores</div>{hbars(rows)}</div>"
+
+
+def decision_stack(headline: str, rows: list[tuple], tone: str = "") -> str:
+    cls = f"action {tone}" if tone else "action"
+    body = f"<div class='{cls}'>{esc(headline)}</div>"
+    for item in rows:
+        raw = bool(item[2]) if len(item) > 2 else False
+        body += fact(item[0], item[1], raw=raw)
+    return body
+
+
+def show_row(img: Image.Image, note: str, stack: str, bars: str) -> None:
+    if bars:
+        phone, text, chart = st.columns([0.95, 1.2, 1.55], gap="large", vertical_alignment="top")
+        chart.markdown(bars, unsafe_allow_html=True)
+    else:
+        phone, text = st.columns([1, 1.45], gap="large", vertical_alignment="top")
+    phone.image(png(img), width="stretch")
+    if note:
+        phone.markdown(f"<div class='note'>{note}</div>", unsafe_allow_html=True)
+    text.markdown(stack, unsafe_allow_html=True)
 
 
 def divergence(run: LoadedRun, step: Step) -> str | None:
@@ -340,20 +346,29 @@ def example_header(run: LoadedRun, blurb: str, turn: int, title: str | None = No
 
 def render_example(run: LoadedRun, step: Step, blurb: str, turn: int, title: str | None = None) -> None:
     example_header(run, blurb, turn, title)
-    st.image(png(draw_step(run, step)), width="stretch")
-    st.markdown(
-        "<div class='note'>Screen for reference. This image was not sent to the model.</div>",
-        unsafe_allow_html=True,
+    rows: list[tuple] = []
+    if step.reason and step.reason.strip():
+        rows.append(("Reason", step.reason))
+    rows.append(("Latency", f"{step.timings.get('infer', 0):.2f} s"))
+    rows.append(("Estimated cost", money(calls_of(run, step.call_ids))))
+    verdict = turn_grade(run, turn)
+    if verdict == "pass":
+        rows.append(("Turn result", "<span class='hit'>Pass</span>", True))
+    elif verdict == "fail":
+        rows.append(("Turn result", "<span class='miss'>Fail</span>", True))
+    bars = choice_charts(step) if run.meta.agent == "jev" else ""
+    show_row(
+        draw_step(run, step),
+        "Screen for reference. This image was not sent to the model.",
+        decision_stack(step.action.label, rows),
+        bars,
     )
     summary, lines = model_text(run, step)
-    st.markdown("<div class='eyebrow'>Input</div>" + fact("Given", summary), unsafe_allow_html=True)
-    with st.expander("Show the full text it was given"):
-        st.markdown("<div class='ctl'>" + "<br>".join(esc(x) for x in lines) + "</div>", unsafe_allow_html=True)
-    body = "<div class='eyebrow' style='margin-top:1rem'>Output</div>" + output_facts(run, step)
-    if step.reason:
-        body += fact("Reason", step.reason)
-    st.markdown(body, unsafe_allow_html=True)
-    if turn_grade(run, turn) == "fail":
+    with st.expander("Text the model was given"):
+        st.markdown(f"<div class='detail'>{esc(summary)}</div>", unsafe_allow_html=True)
+        if lines:
+            st.markdown("<div class='ctl'>" + "<br>".join(esc(x) for x in lines) + "</div>", unsafe_allow_html=True)
+    if verdict == "fail":
         stopped = next((t for t in run.turns if t.turn == turn and t.status == "action_limit"), None)
         detail = " It stopped at the action limit." if stopped else ""
         st.markdown(f"<div class='callout'>This turn failed.{detail}</div>", unsafe_allow_html=True)
@@ -379,10 +394,10 @@ def structured_vs_structured() -> None:
     if not loaded:
         return
 
-    st.markdown("<div class='title'>Structured vs structured: same kind of control list</div>", unsafe_allow_html=True)
+    st.markdown("<div class='title'>Structured vs structured</div>", unsafe_allow_html=True)
     st.markdown(
-        "<div class='sub'>One turn 1 and one turn 2 on the Ferry Building to City Lights route. "
-        "Both models were given the screen as text. The phone image is a reference; it was not sent.</div>",
+        "<div class='task'>Both models chose the next step from a list of on-screen controls, with no screenshot, "
+        "on the walk from the Ferry Building to City Lights Bookstore.</div>",
         unsafe_allow_html=True,
     )
     turns = [1, 2]
@@ -390,9 +405,8 @@ def structured_vs_structured() -> None:
         turns = [turns[player("structured_turns", len(turns) - 1, noun="Turn")]]
     for turn in turns:
         instruction = next((t.instruction for run, _, _ in loaded for t in run.turns if t.turn == turn), "")
-        st.markdown("<hr>", unsafe_allow_html=True)
         st.markdown(
-            f"<div class='prompt'><b>Turn {turn}</b>“{esc(instruction)}”</div>",
+            f"<div class='turn'><div class='kicker'>Turn {turn}</div><div class='ask'>{esc(instruction)}</div></div>",
             unsafe_allow_html=True,
         )
         cols = st.columns(len(loaded), gap="large")
@@ -433,40 +447,113 @@ def player(key: str, last: int, noun: str = "Decision") -> int:
 
 
 # ====================================================================== screenshot vs screenshot
-def ferry_grounding() -> Path | None:
-    """Newest grounding results whose targets are the City Lights route, not another journey."""
+USER_TURN = "Change of plans. Show me the walk back."
+
+
+def ferry_board() -> dict | None:
+    """Ferry grounding cards. The reorder card uses the newest user-turn call when one exists."""
     root = ROOT / "grounding" / "results"
     if not root.exists():
         return None
-    found = []
+    base = None
+    reorder = None
+    models: dict = {}
     for path in sorted(root.glob("*/results.json")):
         data = json.loads(path.read_text())
-        descriptions = " ".join(it.get("description", "") for it in data.get("items", []))
-        if "City Lights" in descriptions and "Coit Tower" not in descriptions:
-            found.append(path)
-    return found[-1] if found else None
+        items = [it for it in data.get("items", []) if int(it.get("repeat", 1)) == 1]
+        text = " ".join((it.get("description") or "") + " " + (it.get("prompt") or "") for it in items)
+        ids = {it["id"] for it in items}
+        if "City Lights" in text and "Coit Tower" not in text and len(ids) >= 4:
+            base = items
+            models = dict(data.get("models") or {})
+        for it in items:
+            if it.get("id") == "reorder_handle" and it.get("prompt") == USER_TURN:
+                reorder = it
+                models.update(data.get("models") or {})
+    if not base:
+        return None
+    if reorder is not None:
+        base = [reorder if it["id"] == "reorder_handle" else it for it in base]
+    return {"models": models, "items": base}
+
+
+TARGET_NAMES = {
+    "search_field": "Search field",
+    "walk_button": "Walk button",
+    "result_row": "Search result",
+    "guides_close": "Guides close",
+    "reorder_handle": "Reorder handle",
+}
+TARGET_KINDS = {"easy": "Easy", "ambiguous": "Ambiguous", "divergence": "Divergence"}
+
+
+def marked_frame(frame: str, result: dict) -> Image.Image:
+    img = Image.open(ROOT / frame).convert("RGB")
+    marks = []
+    if result.get("box_px"):
+        bx, by, bw, bh = result["box_px"]
+        marks.append((Rect(x=bx, y=by, w=bw, h=bh, source="box"), "Box result", BOX))
+    point = tuple(result["point_px"]) if result.get("point_px") else None
+    direction = result.get("direction") if result.get("action") == "swipe" and point else None
+    return draw_marks(img, 1.0, marks, point, direction)
+
+
+def grounding_stack(result: dict) -> tuple[str, str]:
+    action = result.get("action")
+    if action == "swipe":
+        headline, tone = f"Swipe {result.get('direction') or ''}".strip(), ""
+    elif action == "tap":
+        headline, tone = "Tap", ""
+    elif action == "type":
+        headline, tone = "Type", ""
+    elif action == "finish":
+        headline, tone = "Finish", ""
+    elif action == "stuck":
+        headline, tone = "Stuck", ""
+    elif result.get("hit") is True:
+        headline, tone = "Hit", "hit"
+    elif result.get("hit") is False:
+        headline, tone = "Miss", "miss"
+    else:
+        headline, tone = "No answer", ""
+    rows: list[tuple] = []
+    if result.get("reason"):
+        rows.append(("Reason", result["reason"]))
+    if action and result.get("hit") is True:
+        rows.append(("Result", "Hit"))
+    elif action and result.get("hit") is False:
+        rows.append(("Result", "Miss"))
+    if result.get("text") and action == "type":
+        rows.append(("Text", result["text"]))
+    if result.get("point_px"):
+        x, y = result["point_px"]
+        rows.append(("Predicted point", f"{x:.0f}, {y:.0f}"))
+    rows.append(("Latency", f"{result['latency_s']:.2f} s"))
+    cost = result.get("cost_usd")
+    rows.append(("Estimated cost", f"${cost:.5f}" if cost is not None else "unknown"))
+    if result.get("confidence") is not None and "accepted_by_agent_thresholds" in result:
+        rows.append(("Agent would tap it", "Yes" if result.get("accepted_by_agent_thresholds") else "No"))
+    if result.get("error"):
+        rows.append(("Error", result["error"]))
+    return decision_stack(headline, rows, tone), tone
 
 
 def screenshot_vs_screenshot() -> None:
+    st.markdown("<div class='title'>Screenshot vs screenshot</div>", unsafe_allow_html=True)
     st.markdown(
-        "<div class='title'>Screenshot vs screenshot: same image, same description</div>", unsafe_allow_html=True
-    )
-    st.markdown(
-        "<div class='sub'>The vision LLM and Jev Box received the identical Ferry Building screenshot and the "
-        "identical target description. Each panel draws that model's predicted point. "
-        "Jev Box also draws its own box.</div>",
+        "<div class='task'>Both models were given the same Ferry Building screenshot. "
+        "The words on each card are the words they received.</div>",
         unsafe_allow_html=True,
     )
-    chosen = ferry_grounding()
-    if chosen is None:
+    data = ferry_board()
+    if data is None:
         st.markdown(
             "<div class='callout'>The Ferry Building grounding test has not been run yet, "
             "so there is nothing to show.</div>",
             unsafe_allow_html=True,
         )
         return
-    data = json.loads(chosen.read_text())
-    items = [it for it in data["items"] if int(it.get("repeat", 1)) == 1]
+    items = data["items"]
     if not items:
         st.markdown(
             "<div class='callout'>This grounding run has no single example to show.</div>",
@@ -474,71 +561,64 @@ def screenshot_vs_screenshot() -> None:
         )
         return
     if layout == "Step through":
-        i = player(f"gr_{chosen.parent.name}", len(items) - 1)
+        i = player("gr_ferry", len(items) - 1)
         items = [items[i]]
     for it in items:
-        st.markdown("<hr>", unsafe_allow_html=True)
+        words = it.get("prompt") or it.get("description") or ""
+        if it.get("prompt"):
+            kicker, ask, detail = "Prompt", words, ""
+        else:
+            kicker = TARGET_KINDS.get(it["kind"], str(it["kind"]))
+            ask = TARGET_NAMES.get(it["id"], str(it["id"]).replace("_", " "))
+            detail = words
         st.markdown(
-            f"<div class='eyebrow'>{esc(it['id'])} · {esc(it['kind'])}</div>",
+            f"<div class='turn'><div class='kicker'>{esc(kicker)}</div>"
+            f"<div class='ask'>{esc(ask)}</div>"
+            + (f"<div class='detail'>{esc(detail)}</div>" if detail else "")
+            + "</div>",
             unsafe_allow_html=True,
         )
-        st.markdown(fact("Target description given to both models", it["description"]), unsafe_allow_html=True)
-        cols = st.columns(2, gap="large")
-        for col, who in zip(cols, ("vision_llm", "jev_box"), strict=True):
-            r = it["results"][who]
-            with col:
-                img = Image.open(ROOT / it["frame"]).convert("RGB")
-                marks = []
-                if r.get("box_px"):
-                    bx, by, bw, bh = r["box_px"]
-                    marks.append((Rect(x=bx, y=by, w=bw, h=bh, source="box"), "Box result", BOX))
-                draw_marks(img, 1.0, marks, tuple(r["point_px"]) if r.get("point_px") else None)
-                name = (
-                    "Vision LLM · " + data["models"]["vision_llm"]
-                    if who == "vision_llm"
-                    else "Jev Box · " + data["models"]["jev_box"]
-                )
-                st.markdown(f"<div class='lane-h'>{esc(name)}</div>", unsafe_allow_html=True)
-                f_col, t_col = st.columns([1, 1], gap="medium")
-                f_col.image(png(img), width="stretch")
-                hit = r.get("hit")
-                verdict = (
-                    "<span class='hit'>Hit</span>"
-                    if hit
-                    else ("<span class='miss'>Miss</span>" if hit is False else "No answer")
-                )
-                facts_html = fact("Result", verdict, raw=True)
-                if r.get("point_px"):
-                    facts_html += fact(
-                        "Predicted point (screenshot pixels)", f"{r['point_px'][0]:.0f}, {r['point_px'][1]:.0f}"
-                    )
-                if who == "jev_box" and r.get("confidence") is not None:
-                    facts_html += fact("Box confidence", f"{r['confidence']:.2f}")
-                    facts_html += fact("Visible (Noul)", f"{r['visible_probability']:.2f}")
-                    facts_html += fact(
-                        "Agent would tap it",
-                        "yes" if r.get("accepted_by_agent_thresholds") else "no (below the agent's thresholds)",
-                    )
-                if who == "vision_llm":
-                    facts_html += fact("Confidence", "None returned")
-                facts_html += fact("Latency", f"{r['latency_s']:.2f} s")
-                facts_html += fact(
-                    "Estimated cost", f"${r['cost_usd']:.5f}" if r.get("cost_usd") is not None else "unknown"
-                )
-                if r.get("error"):
-                    facts_html += fact("Error", r["error"])
-                t_col.markdown(facts_html, unsafe_allow_html=True)
+        vision = it["results"]["vision_llm"]
+        jev = it["results"]["jev_box"]
+        left, right = st.columns([2.15, 3.4], gap="large", vertical_alignment="top")
+        with left:
+            st.markdown(
+                f"<div class='lane-h'>Vision LLM</div><div class='lane-sub'>{esc(data['models']['vision_llm'])}</div>",
+                unsafe_allow_html=True,
+            )
+            stack, _tone = grounding_stack(vision)
+            show_row(
+                marked_frame(it["frame"], vision),
+                "This screenshot was sent to the model.",
+                stack,
+                "",
+            )
+        with right:
+            st.markdown(
+                f"<div class='lane-h'>Jev Box</div><div class='lane-sub'>{esc(data['models']['jev_box'])}</div>",
+                unsafe_allow_html=True,
+            )
+            stack, _tone = grounding_stack(jev)
+            show_row(
+                marked_frame(it["frame"], jev),
+                "This screenshot was sent to the model.",
+                stack,
+                box_charts(jev),
+            )
         if it["id"] == "reorder_handle" and AFTER_DRAG.exists():
             st.markdown(
-                "<div class='eyebrow'>After the vision model dragged this handle</div>",
+                "<div class='turn'><div class='kicker'>Journey outcome</div>"
+                "<div class='ask'>The screen after the saved journey swipe</div>"
+                "<div class='detail'>On the Ferry Building journey the vision model swiped, and the next "
+                "screen has City Lights Bookstore above My Location.</div></div>",
                 unsafe_allow_html=True,
             )
-            st.markdown(
-                "<div class='sub'>On the journey, the vision model swiped the handle. "
-                "This is the next screen: City Lights Bookstore is above My Location.</div>",
-                unsafe_allow_html=True,
+            show_row(
+                Image.open(AFTER_DRAG).convert("RGB"),
+                "Next screen on the vision model's journey.",
+                "<div class='action'>City Lights Bookstore is above My Location.</div>",
+                "",
             )
-            st.image(png(Image.open(AFTER_DRAG).convert("RGB")), width=360)
 
 
 if comparison.startswith("Screenshot"):
