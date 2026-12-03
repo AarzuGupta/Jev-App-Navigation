@@ -1,0 +1,165 @@
+{
+  "goal": "Change of plans. Show me the walk back.",
+  "frame": "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png",
+  "window_pt": [
+    393.0,
+    852.0
+  ],
+  "models": {
+    "vision": "gpt-6.2-sol",
+    "jev": "jev-1.14.0"
+  },
+  "note": "Same goal, same screenshot, same control list. The judgment was applied after the calls and was not sent.",
+  "vision": {
+    "model_returned": "gpt-6.2-sol",
+    "error": null,
+    "latency_s": 3.307,
+    "cost_usd": 0.007834,
+    "input_tokens": 3612,
+    "output_tokens": 61,
+    "action": {
+      "kind": "tap",
+      "target_id": null,
+      "text": null,
+      "reason": "Use the City Lights Bookstore reorder handle to reverse the walking route so it goes back to My Location.",
+      "goal_met": false,
+      "label": "Tap"
+    },
+    "point_px": [
+      1029.731673582296,
+      1739.3188775510205
+    ],
+    "rect_px": null,
+    "response": {
+      "kind": "tap",
+      "target_id": null,
+      "point": {
+        "x": 632,
+        "y": 1067
+      },
+      "text": null,
+      "reason": "Use the City Lights Bookstore reorder handle to reverse the walking route so it goes back to My Location.",
+      "goal_met": false
+    },
+    "judgment": {
+      "correct": false,
+      "because": "This would not reverse the route."
+    }
+  },
+  "jev": {
+    "model_returned": "jev-1.14.0",
+    "error": null,
+    "latency_s": 0.211,
+    "cost_usd": 0.00033,
+    "input_tokens": 7850,
+    "output_tokens": 785,
+    "choices": [
+      {
+        "choice": "tap",
+        "label": "Tap one of the listed controls. Which control is chosen in the target question.",
+        "probability": 0.59,
+        "top": [
+          {
+            "option": "tap",
+            "label": "Tap one of the listed controls. Which control is chosen in the target question.",
+            "probability": 0.59
+          },
+          {
+            "option": "done",
+            "label": "The screen already shows the user's goal.",
+            "probability": 0.21
+          },
+          {
+            "option": "scroll_down",
+            "label": "Scroll the screen downward.",
+            "probability": 0.1
+          }
+        ],
+        "question": "kind"
+      },
+      {
+        "choice": "e38",
+        "label": "button 'Steps' (bottom-right; in '20 min, 3:01\u202fAM ETA, 0.8\u00a0mi, Moderate hill')",
+        "probability": 0.47,
+        "top": [
+          {
+            "option": "e38",
+            "label": "button 'Steps' (bottom-right; in '20 min, 3:01\u202fAM ETA, 0.8\u00a0mi, Moderate hill')",
+            "probability": 0.47
+          },
+          {
+            "option": "e32",
+            "label": "text_field 'RoutePlanningWaypointCellTextField' placeholder 'From' value 'My Location' (middle-center; in 'My Location'; beside 'My Location')",
+            "probability": 0.16
+          },
+          {
+            "option": "e31",
+            "label": "cell 'My Location' (middle-center; in 'RoutePlanningWaypointListViewTableView'; beside 'RoutePlanningWaypointCellTextField')",
+            "probability": 0.12
+          }
+        ],
+        "question": "target"
+      },
+      {
+        "choice": "e32",
+        "label": "text_field 'RoutePlanningWaypointCellTextField' placeholder 'From' value 'My Location' (middle-center; in 'My Location'; beside 'My Location')",
+        "probability": 0.63,
+        "top": [
+          {
+            "option": "e32",
+            "label": "text_field 'RoutePlanningWaypointCellTextField' placeholder 'From' value 'My Location' (middle-center; in 'My Location'; beside 'My Location')",
+            "probability": 0.63
+          },
+          {
+            "option": "e34",
+            "label": "text_field 'RoutePlanningWaypointCellTextField' placeholder 'To' value 'City Lights Bookstore' (bottom-center; in 'City Lights Bookstore'; beside 'City Lights Bookstore')",
+            "probability": 0.37
+          }
+        ],
+        "question": "field"
+      },
+      {
+        "choice": "w11",
+        "label": "My Location",
+        "probability": 0.37,
+        "top": [
+          {
+            "option": "w11",
+            "label": "My Location",
+            "probability": 0.37
+          },
+          {
+            "option": "w9",
+            "label": "City Lights Bookstore",
+            "probability": 0.26
+          },
+          {
+            "option": "w32",
+            "label": "RoutePlanningWaypointCellTextField",
+            "probability": 0.15
+          }
+        ],
+        "question": "text"
+      }
+    ],
+    "action": {
+      "kind": "tap",
+      "target_id": "e38",
+      "text": null,
+      "reason": null,
+      "goal_met": 0.43,
+      "label": "Tap button 'Steps'"
+    },
+    "point_px": null,
+    "rect_px": [
+      890.2442748091603,
+      2080.234096692112,
+      191.83715012722647,
+      191.83715012722647
+    ],
+    "judgment": {
+      "correct": false,
+      "because": "This would not reverse the route."
+    }
+  }
+}
