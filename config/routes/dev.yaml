@@ -1,0 +1,13 @@
+# GRADER ONLY. Agents must never read this directory (enforced by tests/test_import_boundaries.py).
+version: routes.dev.v1
+places:
+  ferry_building:
+    aliases: ["Ferry Building", "San Francisco Ferry Building", "Ferry Building Marketplace", "Ferry Bldg"]
+  city_lights:
+    aliases: ["City Lights Bookstore", "City Lights Booksellers", "City Lights Booksellers & Publishers", "City Lights"]
+journeys:
+  dev-ferry-citylights:
+    sim_location_place: ferry_building   # "My Location" resolves to this place
+    turns:
+      - {origin: ferry_building, destination: city_lights, mode: walk}
+      - {origin: city_lights, destination: ferry_building, mode: walk}

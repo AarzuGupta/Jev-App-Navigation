@@ -1,0 +1,288 @@
+{
+  "aggregate": {
+    "baseline": {
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "journeys": "1/1",
+      "turn1": "1/1",
+      "turn2": "1/1",
+      "needs_review_turns": 0,
+      "false_finishes": "0/2",
+      "median_elapsed_success_s": 52.4,
+      "total_elapsed_all_s": 52.4,
+      "mean_cost_per_attempt_usd": 0.02931,
+      "spend_per_success_usd": 0.02931,
+      "total_spend_usd": 0.02931,
+      "model_calls": 7,
+      "images_sent": 7,
+      "device_actions": 5,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "input_tokens": 13030,
+      "output_tokens": 325
+    },
+    "jev": {
+      "models": [
+        "jev-1.14.0"
+      ],
+      "journeys": "0/6",
+      "turn1": "4/5",
+      "turn2": "0/4",
+      "needs_review_turns": 0,
+      "false_finishes": "1/5",
+      "median_elapsed_success_s": "undefined (0 successes)",
+      "total_elapsed_all_s": 649.8,
+      "mean_cost_per_attempt_usd": 0.00308,
+      "spend_per_success_usd": "undefined (0 successes)",
+      "total_spend_usd": 0.01847,
+      "model_calls": 124,
+      "images_sent": 7,
+      "device_actions": 105,
+      "visual_lookups": 7,
+      "infra_failures": 1,
+      "input_tokens": 439688,
+      "output_tokens": 57698
+    }
+  },
+  "runs": [
+    {
+      "run_id": "20261202T212958-jev-dev-ferry-citylights",
+      "agent": "jev",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "fail",
+        "unattempted"
+      ],
+      "turn_status": [
+        "done",
+        "unattempted"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 1,
+      "declared_done": 1,
+      "elapsed_s": 50.04,
+      "model_calls": 11,
+      "images_sent": 0,
+      "device_actions": 10,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "input_tokens": 35808,
+      "output_tokens": 5049,
+      "cost_usd": 0.001504,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 11
+      }
+    },
+    {
+      "run_id": "20261202T213520-jev-dev-ferry-citylights",
+      "agent": "jev",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T213647-jev-dev-ferry-citylights",
+      "agent": "jev",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "fail"
+      ],
+      "turn_status": [
+        "done",
+        "loop"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 1,
+      "elapsed_s": 83.53,
+      "model_calls": 22,
+      "images_sent": 2,
+      "device_actions": 17,
+      "visual_lookups": 2,
+      "infra_failures": 0,
+      "input_tokens": 71971,
+      "output_tokens": 9275,
+      "cost_usd": 0.003023,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 20,
+        "jev_box": 2
+      }
+    },
+    {
+      "run_id": "20261202T213954-jev-dev-ferry-citylights",
+      "agent": "jev",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "fail"
+      ],
+      "turn_status": [
+        "done",
+        "time_limit"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 1,
+      "elapsed_s": 224.16,
+      "model_calls": 26,
+      "images_sent": 0,
+      "device_actions": 25,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "input_tokens": 90802,
+      "output_tokens": 12576,
+      "cost_usd": 0.003814,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 26
+      }
+    },
+    {
+      "run_id": "20261202T214456-jev-dev-ferry-citylights",
+      "agent": "jev",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "fail"
+      ],
+      "turn_status": [
+        "done",
+        "loop"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 1,
+      "elapsed_s": 148.61,
+      "model_calls": 35,
+      "images_sent": 3,
+      "device_actions": 28,
+      "visual_lookups": 3,
+      "infra_failures": 0,
+      "input_tokens": 122341,
+      "output_tokens": 15750,
+      "cost_usd": 0.005138,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 32,
+        "jev_box": 3
+      }
+    },
+    {
+      "run_id": "20261202T214831-jev-dev-ferry-citylights",
+      "agent": "jev",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "fail"
+      ],
+      "turn_status": [
+        "done",
+        "action_limit"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 1,
+      "elapsed_s": 143.41,
+      "model_calls": 30,
+      "images_sent": 2,
+      "device_actions": 25,
+      "visual_lookups": 2,
+      "infra_failures": 0,
+      "input_tokens": 118766,
+      "output_tokens": 15048,
+      "cost_usd": 0.004988,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 28,
+        "jev_box": 2
+      }
+    },
+    {
+      "run_id": "20261202T215134-baseline-dev-ferry-citylights",
+      "agent": "baseline",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 52.38,
+      "model_calls": 7,
+      "images_sent": 7,
+      "device_actions": 5,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "input_tokens": 13030,
+      "output_tokens": 325,
+      "cost_usd": 0.02931,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 7
+      }
+    }
+  ]
+}

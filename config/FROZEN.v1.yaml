@@ -1,0 +1,12 @@
+frozen_at: '2026-12-02T22:12:13'
+git_sha: e9e3ca0
+hashes:
+  config/eval.v1.yaml: 28c2cdb4c2c575a3
+  config/pricing.v1.yaml: 2915d1f175f297fb
+  config/grader_rules.v1.yaml: 22f1270bec5656ec
+  src/mapsagent/agents/prompts.py: 8567ef9db0cbf73c
+  src/mapsagent/agents/candidates.py: 61b94b7c1f377254
+  src/mapsagent/agents/spans.py: aa2097e9249b22f3
+  src/mapsagent/agents/jev_agent.py: bcb5155f26533d09
+  src/mapsagent/agents/baseline.py: cb3c1e89e96d7c92
+  src/mapsagent/observe/ax_filter.py: b30081301923e29c

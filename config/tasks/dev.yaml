@@ -1,0 +1,10 @@
+# AGENT-VISIBLE task text. Contains only what a user would say plus the harness-only simulated location.
+# Expected endpoints live in config/routes/ and are read by the grader only.
+version: tasks.dev.v1
+journeys:
+  - id: dev-ferry-citylights
+    split: development
+    sim_location: {lat: 37.7955, lon: -122.3937}   # harness only; never passed to an agent
+    turns:
+      - "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
+      - "Change of plans. Show me the walk back."

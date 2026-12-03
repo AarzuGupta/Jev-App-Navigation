@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC filter fixture shaped like WebDriverAgent page source. Not captured from Apple Maps. -->
+<XCUIElementTypeApplication type="XCUIElementTypeApplication" name="Maps" label="Maps" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+  <XCUIElementTypeWindow type="XCUIElementTypeWindow" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+    <XCUIElementTypeOther type="XCUIElementTypeOther" name="Search results" label="Search results" enabled="true" visible="true" accessible="false" x="0" y="100" width="393" height="400" index="0">
+      <XCUIElementTypeSearchField type="XCUIElementTypeSearchField" name="Search Maps" label="Search Maps" value="city lights" placeholderValue="Search Maps" enabled="true" visible="true" accessible="true" x="16" y="60" width="361" height="44" index="0"/>
+      <XCUIElementTypeCell type="XCUIElementTypeCell" name="" label="" enabled="true" visible="true" accessible="false" x="0" y="120" width="393" height="60" index="1">
+        <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" name="City Lights Booksellers" label="City Lights Booksellers" value="City Lights Booksellers" enabled="true" visible="true" accessible="true" x="60" y="124" width="250" height="22" index="0"/>
+        <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" name="Bookstore · 261 Columbus Ave" label="Bookstore · 261 Columbus Ave" value="Bookstore · 261 Columbus Ave" enabled="true" visible="true" accessible="true" x="60" y="148" width="250" height="20" index="1"/>
+      </XCUIElementTypeCell>
+      <XCUIElementTypeCell type="XCUIElementTypeCell" name="" label="" enabled="true" visible="true" accessible="false" x="0" y="180" width="393" height="60" index="2">
+        <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" name="City Lights Cafe" label="City Lights Cafe" value="City Lights Cafe" enabled="true" visible="true" accessible="true" x="60" y="184" width="250" height="22" index="0"/>
+        <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" name="Cafe · Oakland" label="Cafe · Oakland" value="Cafe · Oakland" enabled="true" visible="true" accessible="true" x="60" y="208" width="250" height="20" index="1"/>
+      </XCUIElementTypeCell>
+      <XCUIElementTypeButton type="XCUIElementTypeButton" name="Directions" label="Directions" enabled="true" visible="true" accessible="true" x="300" y="250" width="80" height="30" index="3"/>
+      <XCUIElementTypeButton type="XCUIElementTypeButton" name="Directions" label="Directions" enabled="true" visible="true" accessible="true" x="300" y="300" width="80" height="30" index="4">
+        <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" name="Directions" label="Directions" enabled="true" visible="true" accessible="true" x="305" y="305" width="70" height="20" index="0"/>
+      </XCUIElementTypeButton>
+      <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" name="Pier 39" label="Pier 39" enabled="true" visible="true" accessible="true" x="16" y="250" width="200" height="30" index="5"/>
+      <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" name="Coit Tower" label="Coit Tower" enabled="true" visible="true" accessible="true" x="16" y="300" width="200" height="30" index="6"/>
+      <XCUIElementTypeButton type="XCUIElementTypeButton" name="Hidden" label="Hidden" enabled="true" visible="false" accessible="false" x="16" y="400" width="100" height="30" index="7"/>
+      <XCUIElementTypeButton type="XCUIElementTypeButton" name="Offscreen" label="Offscreen" enabled="true" visible="true" accessible="true" x="16" y="2000" width="100" height="30" index="8"/>
+      <XCUIElementTypeButton type="XCUIElementTypeButton" name="" label="" enabled="true" visible="true" accessible="true" x="340" y="400" width="36" height="36" index="9"/>
+    </XCUIElementTypeOther>
+    <XCUIElementTypeKeyboard type="XCUIElementTypeKeyboard" enabled="true" visible="true" accessible="false" x="0" y="560" width="393" height="292" index="1">
+      <XCUIElementTypeKey type="XCUIElementTypeKey" name="q" label="q" enabled="true" visible="true" accessible="true" x="3" y="570" width="36" height="42" index="0"/>
+      <XCUIElementTypeKey type="XCUIElementTypeKey" name="w" label="w" enabled="true" visible="true" accessible="true" x="42" y="570" width="36" height="42" index="1"/>
+      <XCUIElementTypeButton type="XCUIElementTypeButton" name="search" label="search" enabled="true" visible="true" accessible="true" x="290" y="800" width="100" height="44" index="2"/>
+    </XCUIElementTypeKeyboard>
+  </XCUIElementTypeWindow>
+</XCUIElementTypeApplication>

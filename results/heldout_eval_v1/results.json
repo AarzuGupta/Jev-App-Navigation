@@ -1,0 +1,1235 @@
+{
+  "aggregate": {
+    "baseline": {
+      "condition": "A: screenshot LLM",
+      "contract": [
+        "eval.v1"
+      ],
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "journeys": "10/10",
+      "turn1": "10/10",
+      "turn2": "10/10",
+      "needs_review_turns": 0,
+      "false_finishes": "0/20",
+      "median_elapsed_success_s": 74.4,
+      "total_elapsed_all_s": 689.6,
+      "mean_cost_per_attempt_usd": 0.03131,
+      "spend_per_success_usd": 0.03131,
+      "total_spend_usd": 0.31311,
+      "model_calls": 74,
+      "images_sent": 74,
+      "device_actions": 54,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_starts_excluded": 8,
+      "input_tokens": 139496,
+      "output_tokens": 3412
+    },
+    "jev": {
+      "condition": "Jev v1 (multi-question + Box)",
+      "contract": [
+        "eval.v1"
+      ],
+      "models": [
+        "jev-1.14.0"
+      ],
+      "journeys": "0/10",
+      "turn1": "3/10",
+      "turn2": "0/3",
+      "needs_review_turns": 0,
+      "false_finishes": "0/3",
+      "median_elapsed_success_s": "undefined (0 successes)",
+      "total_elapsed_all_s": 650.6,
+      "mean_cost_per_attempt_usd": 0.0019,
+      "spend_per_success_usd": "undefined (0 successes)",
+      "total_spend_usd": 0.01902,
+      "model_calls": 112,
+      "images_sent": 8,
+      "device_actions": 89,
+      "visual_lookups": 8,
+      "infra_failures": 0,
+      "refused_starts_excluded": 8,
+      "input_tokens": 452877,
+      "output_tokens": 54937
+    }
+  },
+  "runs": [
+    {
+      "run_id": "20261202T221222-jev-ho-unionsq-yerbabuena",
+      "agent": "jev",
+      "journey": "ho-unionsq-yerbabuena",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221231-baseline-ho-unionsq-yerbabuena",
+      "agent": "baseline",
+      "journey": "ho-unionsq-yerbabuena",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221238-baseline-ho-unionsq-yerbabuena",
+      "agent": "baseline",
+      "journey": "ho-unionsq-yerbabuena",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221247-jev-ho-unionsq-yerbabuena",
+      "agent": "jev",
+      "journey": "ho-unionsq-yerbabuena",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221256-baseline-ho-ghirardelli-pier39",
+      "agent": "baseline",
+      "journey": "ho-ghirardelli-pier39",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 78.55,
+      "model_calls": 8,
+      "images_sent": 8,
+      "device_actions": 6,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 15092,
+      "output_tokens": 374,
+      "cost_usd": 0.033924,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 8
+      }
+    },
+    {
+      "run_id": "20261202T221423-jev-ho-ghirardelli-pier39",
+      "agent": "jev",
+      "journey": "ho-ghirardelli-pier39",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "fail",
+        "unattempted"
+      ],
+      "turn_status": [
+        "stuck",
+        "unattempted"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 19.1,
+      "model_calls": 5,
+      "images_sent": 0,
+      "device_actions": 4,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 13621,
+      "output_tokens": 1854,
+      "cost_usd": 0.000572,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 5
+      }
+    },
+    {
+      "run_id": "20261202T221504-jev-ho-ghirardelli-pier39",
+      "agent": "jev",
+      "journey": "ho-ghirardelli-pier39",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "fail",
+        "unattempted"
+      ],
+      "turn_status": [
+        "stuck",
+        "unattempted"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 19.32,
+      "model_calls": 5,
+      "images_sent": 0,
+      "device_actions": 4,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 13565,
+      "output_tokens": 1843,
+      "cost_usd": 0.00057,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 5
+      }
+    },
+    {
+      "run_id": "20261202T221531-baseline-ho-ghirardelli-pier39",
+      "agent": "baseline",
+      "journey": "ho-ghirardelli-pier39",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 83.15,
+      "model_calls": 8,
+      "images_sent": 8,
+      "device_actions": 6,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 15092,
+      "output_tokens": 370,
+      "cost_usd": 0.033884,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 8
+      }
+    },
+    {
+      "run_id": "20261202T221702-jev-ho-oraclepark-salesforcepark",
+      "agent": "jev",
+      "journey": "ho-oraclepark-salesforcepark",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221728-baseline-ho-oraclepark-salesforcepark",
+      "agent": "baseline",
+      "journey": "ho-oraclepark-salesforcepark",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221736-baseline-ho-oraclepark-salesforcepark",
+      "agent": "baseline",
+      "journey": "ho-oraclepark-salesforcepark",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221744-jev-ho-oraclepark-salesforcepark",
+      "agent": "jev",
+      "journey": "ho-oraclepark-salesforcepark",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221752-baseline-ho-dolorespark-missiondolores",
+      "agent": "baseline",
+      "journey": "ho-dolorespark-missiondolores",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221800-jev-ho-dolorespark-missiondolores",
+      "agent": "jev",
+      "journey": "ho-dolorespark-missiondolores",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221807-jev-ho-dolorespark-missiondolores",
+      "agent": "jev",
+      "journey": "ho-dolorespark-missiondolores",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221815-baseline-ho-dolorespark-missiondolores",
+      "agent": "baseline",
+      "journey": "ho-dolorespark-missiondolores",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221823-jev-ho-dragongate-coittower",
+      "agent": "jev",
+      "journey": "ho-dragongate-coittower",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221831-baseline-ho-dragongate-coittower",
+      "agent": "baseline",
+      "journey": "ho-dragongate-coittower",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221839-baseline-ho-dragongate-coittower",
+      "agent": "baseline",
+      "journey": "ho-dragongate-coittower",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221846-jev-ho-dragongate-coittower",
+      "agent": "jev",
+      "journey": "ho-dragongate-coittower",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221218",
+      "contract": "eval.v1",
+      "models_returned": [],
+      "turn_verdicts": [],
+      "turn_status": [],
+      "journey_verdict": "ungraded",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 0,
+      "model_calls": 0,
+      "images_sent": 0,
+      "device_actions": 0,
+      "visual_lookups": 0,
+      "infra_failures": 1,
+      "refused_start": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {}
+    },
+    {
+      "run_id": "20261202T221911-jev-ho-unionsq-yerbabuena",
+      "agent": "jev",
+      "journey": "ho-unionsq-yerbabuena",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "fail",
+        "unattempted"
+      ],
+      "turn_status": [
+        "time_limit",
+        "unattempted"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 125.26,
+      "model_calls": 16,
+      "images_sent": 0,
+      "device_actions": 16,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 67128,
+      "output_tokens": 8573,
+      "cost_usd": 0.002819,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 16
+      }
+    },
+    {
+      "run_id": "20261202T222124-baseline-ho-unionsq-yerbabuena",
+      "agent": "baseline",
+      "journey": "ho-unionsq-yerbabuena",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 76.07,
+      "model_calls": 8,
+      "images_sent": 8,
+      "device_actions": 6,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 15112,
+      "output_tokens": 373,
+      "cost_usd": 0.033954,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 8
+      }
+    },
+    {
+      "run_id": "20261202T222305-baseline-ho-unionsq-yerbabuena",
+      "agent": "baseline",
+      "journey": "ho-unionsq-yerbabuena",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 74.22,
+      "model_calls": 8,
+      "images_sent": 8,
+      "device_actions": 6,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 15112,
+      "output_tokens": 364,
+      "cost_usd": 0.033864,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 8
+      }
+    },
+    {
+      "run_id": "20261202T222441-jev-ho-unionsq-yerbabuena",
+      "agent": "jev",
+      "journey": "ho-unionsq-yerbabuena",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "fail",
+        "unattempted"
+      ],
+      "turn_status": [
+        "time_limit",
+        "unattempted"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 126.51,
+      "model_calls": 16,
+      "images_sent": 0,
+      "device_actions": 16,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 68118,
+      "output_tokens": 8573,
+      "cost_usd": 0.002861,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 16
+      }
+    },
+    {
+      "run_id": "20261202T222712-jev-ho-oraclepark-salesforcepark",
+      "agent": "jev",
+      "journey": "ho-oraclepark-salesforcepark",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "fail"
+      ],
+      "turn_status": [
+        "done",
+        "loop"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 1,
+      "elapsed_s": 79.83,
+      "model_calls": 18,
+      "images_sent": 3,
+      "device_actions": 11,
+      "visual_lookups": 3,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 80353,
+      "output_tokens": 9179,
+      "cost_usd": 0.003375,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 15,
+        "jev_box": 3
+      }
+    },
+    {
+      "run_id": "20261202T222849-baseline-ho-oraclepark-salesforcepark",
+      "agent": "baseline",
+      "journey": "ho-oraclepark-salesforcepark",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 51.94,
+      "model_calls": 7,
+      "images_sent": 7,
+      "device_actions": 5,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 13185,
+      "output_tokens": 316,
+      "cost_usd": 0.02953,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 7
+      }
+    },
+    {
+      "run_id": "20261202T222959-baseline-ho-oraclepark-salesforcepark",
+      "agent": "baseline",
+      "journey": "ho-oraclepark-salesforcepark",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 50.98,
+      "model_calls": 7,
+      "images_sent": 7,
+      "device_actions": 5,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 13185,
+      "output_tokens": 320,
+      "cost_usd": 0.02957,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 7
+      }
+    },
+    {
+      "run_id": "20261202T223107-jev-ho-oraclepark-salesforcepark",
+      "agent": "jev",
+      "journey": "ho-oraclepark-salesforcepark",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "fail"
+      ],
+      "turn_status": [
+        "done",
+        "loop"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 1,
+      "elapsed_s": 49.33,
+      "model_calls": 12,
+      "images_sent": 2,
+      "device_actions": 7,
+      "visual_lookups": 2,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 53462,
+      "output_tokens": 6231,
+      "cost_usd": 0.002245,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 10,
+        "jev_box": 2
+      }
+    },
+    {
+      "run_id": "20261202T223215-baseline-ho-dolorespark-missiondolores",
+      "agent": "baseline",
+      "journey": "ho-dolorespark-missiondolores",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 56.77,
+      "model_calls": 6,
+      "images_sent": 6,
+      "device_actions": 4,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 11229,
+      "output_tokens": 279,
+      "cost_usd": 0.025248,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 6
+      }
+    },
+    {
+      "run_id": "20261202T223331-jev-ho-dolorespark-missiondolores",
+      "agent": "jev",
+      "journey": "ho-dolorespark-missiondolores",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "fail",
+        "unattempted"
+      ],
+      "turn_status": [
+        "time_limit",
+        "unattempted"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 125.24,
+      "model_calls": 16,
+      "images_sent": 0,
+      "device_actions": 16,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 67397,
+      "output_tokens": 8243,
+      "cost_usd": 0.002831,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 16
+      }
+    },
+    {
+      "run_id": "20261202T223558-jev-ho-dolorespark-missiondolores",
+      "agent": "jev",
+      "journey": "ho-dolorespark-missiondolores",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "fail"
+      ],
+      "turn_status": [
+        "done",
+        "loop"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 1,
+      "elapsed_s": 69.75,
+      "model_calls": 14,
+      "images_sent": 3,
+      "device_actions": 7,
+      "visual_lookups": 3,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 60715,
+      "output_tokens": 6325,
+      "cost_usd": 0.00255,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 11,
+        "jev_box": 3
+      }
+    },
+    {
+      "run_id": "20261202T223716-baseline-ho-dolorespark-missiondolores",
+      "agent": "baseline",
+      "journey": "ho-dolorespark-missiondolores",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 59.56,
+      "model_calls": 6,
+      "images_sent": 6,
+      "device_actions": 4,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 11229,
+      "output_tokens": 279,
+      "cost_usd": 0.025248,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 6
+      }
+    },
+    {
+      "run_id": "20261202T223833-jev-ho-dragongate-coittower",
+      "agent": "jev",
+      "journey": "ho-dragongate-coittower",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "fail",
+        "unattempted"
+      ],
+      "turn_status": [
+        "stuck",
+        "unattempted"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 18.64,
+      "model_calls": 5,
+      "images_sent": 0,
+      "device_actions": 4,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 14259,
+      "output_tokens": 2058,
+      "cost_usd": 0.000599,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 5
+      }
+    },
+    {
+      "run_id": "20261202T223917-baseline-ho-dragongate-coittower",
+      "agent": "baseline",
+      "journey": "ho-dragongate-coittower",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 83.82,
+      "model_calls": 8,
+      "images_sent": 8,
+      "device_actions": 6,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 15130,
+      "output_tokens": 367,
+      "cost_usd": 0.03393,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 8
+      }
+    },
+    {
+      "run_id": "20261202T224048-baseline-ho-dragongate-coittower",
+      "agent": "baseline",
+      "journey": "ho-dragongate-coittower",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 74.54,
+      "model_calls": 8,
+      "images_sent": 8,
+      "device_actions": 6,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 15130,
+      "output_tokens": 370,
+      "cost_usd": 0.03396,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "baseline_step": 8
+      }
+    },
+    {
+      "run_id": "20261202T224224-jev-ho-dragongate-coittower",
+      "agent": "jev",
+      "journey": "ho-dragongate-coittower",
+      "split": "held_out",
+      "mode": "live",
+      "batch": "eval-20261202T221907",
+      "contract": "eval.v1",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "fail",
+        "unattempted"
+      ],
+      "turn_status": [
+        "stuck",
+        "unattempted"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 0,
+      "elapsed_s": 17.59,
+      "model_calls": 5,
+      "images_sent": 0,
+      "device_actions": 4,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 14259,
+      "output_tokens": 2058,
+      "cost_usd": 0.000599,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_step": 5
+      }
+    }
+  ]
+}

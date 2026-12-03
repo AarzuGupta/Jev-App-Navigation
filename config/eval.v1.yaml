@@ -1,0 +1,35 @@
+# Evaluation contract. Freeze with `mapsagent freeze` after the development route; `eval` refuses to run
+# when the frozen hashes (this file, prompts, candidate rules, lookup catalog, pricing) no longer match.
+version: eval.v1
+
+models:
+  jev: jev-1.14.0             # pinned; Box needs 1.14
+  baseline_env: BASELINE_MODEL  # actual ID read from env and recorded from the provider response
+
+limits:
+  max_actions_per_turn: 20
+  max_seconds_per_turn: 120
+  baseline_max_retries: 1      # schema/validation retries per step, counted
+
+jev:
+  history_window: 8
+  done_requires_goal_met: 0.6  # Noul threshold for accepting `done`; 0.8 rejected two correct screens at 0.65 (build_notes #11)
+  low_target_probability: 0.35 # below this, a tap is replaced by a visual lookup (if offered)
+  box_min_visible: 0.5         # companion Noul threshold
+  box_min_confidence: 0.3      # tuned on dev route, then frozen
+  max_spans: 120
+
+stopping:
+  stall_unchanged_actions: 3   # consecutive actions that left the screen signature unchanged
+  loop_repeats: 2              # same action on the same signature
+
+device:
+  settle_poll_s: 0.25
+  settle_max_s: 2.0
+  image_max_side: 1568         # TypeSafe image limit; baseline gets the same budget
+
+journeys:
+  development: config/tasks/dev.yaml
+  held_out: config/tasks/heldout.yaml
+  repeats: 2
+  order: alternate             # alternate which agent goes first per (pair, repeat)

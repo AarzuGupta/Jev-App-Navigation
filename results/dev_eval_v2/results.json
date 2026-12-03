@@ -1,0 +1,169 @@
+{
+  "aggregate": {
+    "jev_choice": {
+      "condition": "C: Jev Choice",
+      "contract": [
+        "eval.v2"
+      ],
+      "models": [
+        "jev-1.14.0"
+      ],
+      "journeys": "0/1",
+      "turn1": "1/1",
+      "turn2": "0/0",
+      "needs_review_turns": 0,
+      "false_finishes": "0/1",
+      "median_elapsed_success_s": "undefined (0 successes)",
+      "total_elapsed_all_s": 30.6,
+      "mean_cost_per_attempt_usd": 0.00148,
+      "spend_per_success_usd": "undefined (0 successes)",
+      "total_spend_usd": 0.00148,
+      "model_calls": 8,
+      "images_sent": 0,
+      "device_actions": 6,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_starts_excluded": 0,
+      "input_tokens": 35216,
+      "output_tokens": 3542
+    },
+    "structured_llm": {
+      "condition": "B: structured LLM",
+      "contract": [
+        "eval.v2"
+      ],
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "journeys": "2/2",
+      "turn1": "2/2",
+      "turn2": "2/2",
+      "needs_review_turns": 0,
+      "false_finishes": "0/4",
+      "median_elapsed_success_s": 65.5,
+      "total_elapsed_all_s": 130.9,
+      "mean_cost_per_attempt_usd": 0.09629,
+      "spend_per_success_usd": 0.09629,
+      "total_spend_usd": 0.19258,
+      "model_calls": 21,
+      "images_sent": 0,
+      "device_actions": 17,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_starts_excluded": 0,
+      "input_tokens": 94819,
+      "output_tokens": 294
+    }
+  },
+  "runs": [
+    {
+      "run_id": "20261203T005334-structured_llm-dev-ferry-citylights",
+      "agent": "structured_llm",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "contract": "eval.v2",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 75.01,
+      "model_calls": 12,
+      "images_sent": 0,
+      "device_actions": 10,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 51309,
+      "output_tokens": 168,
+      "cost_usd": 0.104298,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "structured_step": 12
+      }
+    },
+    {
+      "run_id": "20261203T005501-structured_llm-dev-ferry-citylights",
+      "agent": "structured_llm",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "contract": "eval.v2",
+      "models_returned": [
+        "gpt-6.2-sol"
+      ],
+      "turn_verdicts": [
+        "pass",
+        "pass"
+      ],
+      "turn_status": [
+        "done",
+        "done"
+      ],
+      "journey_verdict": "pass",
+      "false_finishes": 0,
+      "declared_done": 2,
+      "elapsed_s": 55.93,
+      "model_calls": 9,
+      "images_sent": 0,
+      "device_actions": 7,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 43510,
+      "output_tokens": 126,
+      "cost_usd": 0.08828,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "structured_step": 9
+      }
+    },
+    {
+      "run_id": "20261203T020108-jev_choice-dev-ferry-citylights",
+      "agent": "jev_choice",
+      "journey": "dev-ferry-citylights",
+      "split": "development",
+      "mode": "live",
+      "batch": null,
+      "contract": "eval.v2",
+      "models_returned": [
+        "jev-1.14.0"
+      ],
+      "turn_verdicts": [
+        "pass"
+      ],
+      "turn_status": [
+        "done"
+      ],
+      "journey_verdict": "fail",
+      "false_finishes": 0,
+      "declared_done": 1,
+      "elapsed_s": 30.55,
+      "model_calls": 8,
+      "images_sent": 0,
+      "device_actions": 6,
+      "visual_lookups": 0,
+      "infra_failures": 0,
+      "refused_start": false,
+      "input_tokens": 35216,
+      "output_tokens": 3542,
+      "cost_usd": 0.001479,
+      "cost_known_fraction": 1.0,
+      "calls_by_purpose": {
+        "jev_choice_step": 8
+      }
+    }
+  ]
+}

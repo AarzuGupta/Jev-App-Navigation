@@ -1,0 +1,33 @@
+# Held-out journeys, preselected before tuning. Coordinates are approximate (harness only).
+version: tasks.heldout.v1
+journeys:
+  - id: ho-unionsq-yerbabuena
+    split: held_out
+    sim_location: {lat: 37.7880, lon: -122.4075}
+    turns:
+      - "I'm at Union Square in San Francisco. Show me walking directions to Yerba Buena Gardens."
+      - "Okay, now show me how to walk back."
+  - id: ho-ghirardelli-pier39
+    split: held_out
+    sim_location: {lat: 37.8060, lon: -122.4230}
+    turns:
+      - "I'm at Ghirardelli Square. Show me walking directions to Pier 39."
+      - "Change of plans. Show me the walk back."
+  - id: ho-oraclepark-salesforcepark
+    split: held_out
+    sim_location: {lat: 37.7786, lon: -122.3893}
+    turns:
+      - "I'm at Oracle Park in San Francisco. Show me walking directions to Salesforce Park."
+      - "Actually, I need to walk back to where I started. Show me that route."
+  - id: ho-dolorespark-missiondolores
+    split: held_out
+    sim_location: {lat: 37.7596, lon: -122.4269}
+    turns:
+      - "I'm at Dolores Park. Show me walking directions to Mission Dolores."
+      - "Change of plans. Show me the walk back."
+  - id: ho-dragongate-coittower
+    split: held_out
+    sim_location: {lat: 37.7907, lon: -122.4056}
+    turns:
+      - "I'm at the Dragon Gate in Chinatown, San Francisco. Show me walking directions to Coit Tower."
+      - "Reverse that: show me walking directions back."

@@ -1,0 +1,47 @@
+# Versioned pricing basis. Costs in results are ESTIMATES computed from provider-reported usage x these rates.
+# A model missing here is reported with cost "unknown" rather than guessed.
+version: pricing.v1
+retrieved: 2026-12-02
+currency: USD
+unit: per_million_tokens
+models:
+  # Matched against the model ID the provider RETURNED, by longest prefix.
+  jev-1.14:
+    provider: typesafe
+    input: 0.042
+    output: 0.0          # "Output tokens are free."
+    cached_input: null   # not applicable / not documented
+    source: https://docs.typesafe.ai/models
+    notes: "Image tokens are billed as input tokens at the same rate (https://docs.typesafe.ai/images#image-tokens)."
+  jev-1.13:
+    provider: typesafe
+    input: 0.042
+    output: 0.0
+    cached_input: null
+    source: https://docs.typesafe.ai/models
+  gpt-6.2-sol:
+    provider: openai
+    input: 2.00
+    output: 10.00
+    cached_input: 0.10
+    source: https://platform.openai.com/docs/pricing
+    notes: "Standard tier, short context (<=272K input tokens). Reasoning tokens are billed as output."
+  gpt-5.5:
+    provider: openai
+    input: 5.00
+    output: 30.00
+    cached_input: 0.50
+    source: https://platform.openai.com/docs/pricing
+    notes: "Standard tier, <272K context."
+  gpt-5.4:
+    provider: openai
+    input: 2.50
+    output: 15.00
+    cached_input: 0.25
+    source: https://platform.openai.com/docs/pricing
+    notes: "Standard tier, <272K context."
+assumptions:
+  - "Standard (not Batch/Flex/Priority) processing tier."
+  - "Cached-input discount applied only to tokens the provider reports as cached."
+  - "Infrastructure (Mac, simulator, Appium) cost is excluded."
+  - "Retries and failed calls that report usage are included in spend."

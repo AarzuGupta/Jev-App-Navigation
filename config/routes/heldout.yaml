@@ -1,0 +1,39 @@
+# GRADER ONLY. Aliases should be extended (before freezing) with the exact names Maps shows, from dev captures.
+version: routes.heldout.v1
+places:
+  union_square: {aliases: ["Union Square", "Union Sq"]}
+  yerba_buena_gardens: {aliases: ["Yerba Buena Gardens", "Yerba Buena Gardens Conservancy"]}
+  ghirardelli_square: {aliases: ["Ghirardelli Square", "Ghirardelli Sq"]}
+  pier_39: {aliases: ["Pier 39", "PIER 39"]}
+  oracle_park: {aliases: ["Oracle Park"]}
+  salesforce_park: {aliases: ["Salesforce Park", "Salesforce Transit Center Rooftop Park"]}
+  dolores_park: {aliases: ["Dolores Park", "Mission Dolores Park"]}
+  mission_dolores: {aliases: ["Mission Dolores", "Mission San Francisco de Asís", "Mission Dolores Basilica"]}
+  dragon_gate: {aliases: ["Dragon Gate", "Chinatown Gate", "Dragon's Gate"]}
+  coit_tower: {aliases: ["Coit Tower"]}
+journeys:
+  ho-unionsq-yerbabuena:
+    sim_location_place: union_square
+    turns:
+      - {origin: union_square, destination: yerba_buena_gardens, mode: walk}
+      - {origin: yerba_buena_gardens, destination: union_square, mode: walk}
+  ho-ghirardelli-pier39:
+    sim_location_place: ghirardelli_square
+    turns:
+      - {origin: ghirardelli_square, destination: pier_39, mode: walk}
+      - {origin: pier_39, destination: ghirardelli_square, mode: walk}
+  ho-oraclepark-salesforcepark:
+    sim_location_place: oracle_park
+    turns:
+      - {origin: oracle_park, destination: salesforce_park, mode: walk}
+      - {origin: salesforce_park, destination: oracle_park, mode: walk}
+  ho-dolorespark-missiondolores:
+    sim_location_place: dolores_park
+    turns:
+      - {origin: dolores_park, destination: mission_dolores, mode: walk}
+      - {origin: mission_dolores, destination: dolores_park, mode: walk}
+  ho-dragongate-coittower:
+    sim_location_place: dragon_gate
+    turns:
+      - {origin: dragon_gate, destination: coit_tower, mode: walk}
+      - {origin: coit_tower, destination: dragon_gate, mode: walk}

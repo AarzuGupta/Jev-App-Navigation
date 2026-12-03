@@ -1,0 +1,20 @@
+# How the grader reads Apple Maps' accessibility tree. First checked against a real capture on 2026-12-02
+# (iOS 18.6 simulator, runs/20261202T212958-jev-dev-ferry-citylights/ax/t1_s09_pre.xml); see build_notes.md #9.
+# Re-check against new captures before freezing.
+version: grader_rules.v1
+my_location_labels: ["My Location", "Current Location"]
+# Route-planning waypoint fields expose their role as placeholderValue ("From" / "To") and the place as value.
+origin_prefixes: ["From", "Start", "Starting point"]
+destination_prefixes: ["To", "Destination", "End"]
+# Map annotations (landmarks, route pins) repeat place names above the card; never read endpoints from them.
+ignore_name_prefixes: ["VKPointFeature", "WayPointInfo"]
+modes:
+  walk: ['\bwalk(ing)?\b']
+  drive: ['\bdriv(e|ing)\b', '\bcar\b']
+  transit: ['\btransit\b']
+  cycle: ['\bcycl(e|ing)\b', '\bbik(e|ing)\b']
+  rideshare: ['\bride\s?share\b', '\bride\b']
+route_duration: '\b\d+\s*(min|mins|minute|minutes|hr|hrs|hour|hours)\b'
+# A visible route card with a duration counts as a displayed route (iOS 18 walking routes show "Steps", not "Go").
+route_card_names: ["RouteOverviewCell"]
+go_button: ['^go$', '^start$']
