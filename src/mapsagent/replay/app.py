@@ -315,6 +315,10 @@ def render_example(run: LoadedRun, step: Step, blurb: str, turn: int) -> None:
         else "Screen for reference. This image was not sent to the model."
     )
     st.markdown(f"<div class='note'>{note}</div>", unsafe_allow_html=True)
+    if step.action.kind == "swipe" and step.post_frame:
+        after = Image.open(run.root / step.post_frame).convert("RGB")
+        st.image(png(after), width="stretch")
+        st.markdown("<div class='note'>Screen after the drag.</div>", unsafe_allow_html=True)
     summary, lines = model_text(run, step)
     st.markdown("<div class='eyebrow'>Input</div>" + fact("Given", summary), unsafe_allow_html=True)
     with st.expander("Show the full text it was given"):
