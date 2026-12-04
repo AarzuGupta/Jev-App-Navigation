@@ -4,6 +4,11 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+.DS_Store
 scratch/
-# Run artifacts can be large; commit selected runs explicitly with `git add -f runs/<id>`.
+# Local artifacts. Commit a result on purpose with `git add -f` if it belongs in the repo.
 runs/
+recordings/
+grounding/results/
+results/box-tap-frames/
+walkthrough/results/**/sent/
