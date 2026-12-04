@@ -27,7 +27,6 @@ One live run of the development route. Both received the goal, the history, the 
 
 | | GPT-6.2 Sol | Jev Choice, jev-1.14.0 |
 |---|---|---|
-| Journey | Pass | Fail |
 | Way there | Pass | Pass |
 | Way back | Pass | Fail. Declared done. From was still My Location and To was still City Lights. |
 | Wall clock | 137.0 s | 53.2 s |
