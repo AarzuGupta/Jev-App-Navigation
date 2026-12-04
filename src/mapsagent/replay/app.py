@@ -50,7 +50,7 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"]
 .stApp div.prob-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px;
   min-width: 40px; overflow: hidden; }
 .stApp div.prob-bg { position: absolute; inset: 0; }
-.stApp div.prob-bg.chosen { background-color: #FF2D78 !important; opacity: 1 !important; }
+.stApp div.prob-bg.chosen { background-color: #D55BB7 !important; opacity: 1 !important; }
 .stApp div.prob-bg.other { background-color: #3B82F6 !important; opacity: 0.45 !important; }
 .stApp span.prob-num { position: relative; z-index: 1; display: block; padding: 1px 6px;
   color: #ffffff !important; font-size: 13px; font-weight: 700; line-height: 20px; }
