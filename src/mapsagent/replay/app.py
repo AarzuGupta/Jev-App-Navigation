@@ -219,7 +219,7 @@ def _seconds(value: float) -> str:
 
 def timeline(vision_frames: list[dict], jev_frames: list[dict]) -> str:
     """Two tracks on one scale. Segment width is that step's recorded model-call time."""
-    labeled = [("Vision LLM", vision_frames), ("Jev", jev_frames)]
+    labeled = [("GPT-6.2 Sol", vision_frames), ("Jev", jev_frames)]
     recorded = [
         float(frame["latency_s"])
         for _, frames in labeled
@@ -291,7 +291,7 @@ def show_turn(title: str, goal: str, vision: dict | None, jev: dict | None) -> N
         return
     count = max(len(left["frames"]) if left else 0, len(right["frames"]) if right else 0)
     cells = [
-        who("Vision LLM", left["outcome"] if left else ""),
+        who("GPT-6.2 Sol", left["outcome"] if left else ""),
         who("Jev", right["outcome"] if right else ""),
     ]
     for index in range(count):
