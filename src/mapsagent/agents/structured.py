@@ -1,9 +1,10 @@
 """One shared observation, two models. Each returns one candidate id.
 
-`build_candidates` builds the list once from the accessibility tree: tap a listed control, type a phrase from
-the user's words into a listed field, scroll, dismiss the keyboard, done, or stuck. The vision model and Jev
-Choice then receive only the turn goal, the action history, that control list, that candidate list, and the
-current screenshot. Neither receives a free-form pixel tap or the hand-written lookup catalog.
+`build_candidates` builds the list once from the accessibility tree: tap, long press, or double tap a listed
+control, type a phrase from the user's words into a listed field, scroll, drag or swipe a route row named by
+that row's accessibility label, dismiss the keyboard, done, or stuck. The vision model and Jev Choice then
+receive only the turn goal, the action history, that control list, that candidate list, and the current
+screenshot. Neither receives a free-form pixel tap or the hand-written lookup catalog.
 
 Visual lookup stays off for this pair. `visual_lookup=True` still adds lookup candidates for the separate
 C+box follow-up, and Box runs only after one of those candidates is chosen.
@@ -23,6 +24,7 @@ from ..observe.frames import prepare_for_model
 from ..trace.schema import Action, Alternative, ChoiceSummary, ImageRef, ModelCall, Rect
 from ..trace.store import RunStore
 from . import prompts
+from .candidates import spoken_label, uncovered_point, waypoint_rows
 from .common import conversation
 from .lookup import box_lookup
 from .loop import Decision, TurnContext
@@ -93,6 +95,22 @@ def build_candidates(
             Action(kind="tap", x_pt=x, y_pt=y, target_id=c.id, label=f"tap {c.short()}"),
             c.ax_rect(),
         )
+    for c in obs.tappables:
+        x, y = obs.tap_point(c)
+        name = spoken_label(c)
+        add(
+            f"long press {name}",
+            Action(kind="long_press", x_pt=x, y_pt=y, target_id=c.id, label=f"long press {name}"),
+            c.ax_rect(),
+        )
+    for c in obs.tappables:
+        x, y = obs.tap_point(c)
+        name = spoken_label(c)
+        add(
+            f"double tap {name}",
+            Action(kind="double_tap", x_pt=x, y_pt=y, target_id=c.id, label=f"double tap {name}"),
+            c.ax_rect(),
+        )
     for f in obs.fields:
         for phrase, t in spans:
             if f.value.strip().lower() == phrase.lower():
@@ -109,6 +127,22 @@ def build_candidates(
                 kind="swipe", direction=d, x_pt=win_w / 2, y_pt=win_h * (0.7 if d == "up" else 0.4), label=f"scroll_{d}"
             ),
         )
+    for c in waypoint_rows(obs):
+        name = spoken_label(c)
+        x, y = uncovered_point(obs, c)
+        sx, sy = c.center
+        for d in ("up", "down"):
+            add(
+                f"drag {name} {d}",
+                Action(kind="drag", direction=d, x_pt=x, y_pt=y, target_id=c.id, label=f"drag {name} {d}"),
+                c.ax_rect(),
+            )
+        for d in ("left", "right"):
+            add(
+                f"swipe {name} {d}",
+                Action(kind="swipe", direction=d, x_pt=sx, y_pt=sy, target_id=c.id, label=f"swipe {name} {d}"),
+                c.ax_rect(),
+            )
     if obs.keyboard_visible:
         add(prompts.STRUCTURED_DISMISS, Action(kind="dismiss_keyboard", label="dismiss keyboard"))
     if visual_lookup:

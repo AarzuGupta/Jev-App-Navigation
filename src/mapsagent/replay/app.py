@@ -13,8 +13,9 @@ import streamlit as st
 from PIL import Image, ImageDraw
 
 from mapsagent.replay.story import load_trip
+from mapsagent.settings import ROOT
 
-st.set_page_config(page_title="Ferry Building to City Lights", layout="wide")
+st.set_page_config(page_title="Jev for App Navigation", layout="wide")
 st.markdown(
     """
 <style>
@@ -22,13 +23,16 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"]
 [data-testid="stToolbar"], [data-testid="stDecoration"], section.main, .block-container {
   background: #000000 !important; color: #ffffff !important;
 }
-.stApp, .stApp p, .stApp span, .stApp label, .stApp div, .stApp li, .stMarkdown { color: #ffffff; }
+.stApp, .stApp p, .stApp span, .stApp label, .stApp div, .stApp li, .stMarkdown,
+[data-testid="stWidgetLabel"] p, [data-testid="stRadio"] label { color: #ffffff !important; }
 .block-container { padding-top: 2.2rem; padding-bottom: 4rem; max-width: 1680px; }
 .page { font-size: 34px; font-weight: 600; line-height: 1.25; margin: 0 0 .4rem 0; color: #ffffff; }
 .title { font-size: 30px; font-weight: 600; line-height: 1.25; margin: 2.2rem 0 .35rem 0; color: #ffffff; }
 .ask { font-size: 18px; line-height: 1.5; margin: 0 0 1rem 0; color: #ffffff; }
 .lane-h { font-size: 20px; font-weight: 600; margin: 0; color: #ffffff; }
 .outcome { font-size: 15px; color: #ffffff; margin: .25rem 0 0 0; }
+.stApp div.outcome.pass { color: #3DDC97 !important; font-size: 28px; font-weight: 700; line-height: 1.15; }
+.stApp div.outcome.fail { color: #FF3B30 !important; font-size: 28px; font-weight: 700; line-height: 1.15; }
 .kicker { color: #ffffff; font-size: 15px; letter-spacing: .04em; margin: .15rem 0 .2rem 0; }
 .action { font-size: 15px; font-weight: 600; line-height: 1.35; margin: .4rem 0 .35rem 0; color: #ffffff;
   width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -40,10 +44,16 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"]
 .bar-lab span { color: #ffffff; }
 .bar-lab span:first-child { overflow-wrap: anywhere; }
 .bar-lab span:last-child { font-variant-numeric: tabular-nums; flex: none; }
-.bar-track { height: 8px; background: #333333; border-radius: 4px; margin-top: .2rem; overflow: hidden; }
-.bar-fill { height: 100%; background: #9a9a9a; border-radius: 4px; }
-.bar.picked .bar-fill { background: #ffffff; }
 .bar.picked .bar-lab span:first-child { font-weight: 600; }
+.stApp div.prob-track { position: relative; height: 22px; margin-top: .2rem; border-radius: 4px;
+  overflow: hidden; background-color: #000000 !important; }
+.stApp div.prob-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px;
+  min-width: 40px; overflow: hidden; }
+.stApp div.prob-bg { position: absolute; inset: 0; }
+.stApp div.prob-bg.chosen { background-color: #FF2D78 !important; opacity: 1 !important; }
+.stApp div.prob-bg.other { background-color: #3B82F6 !important; opacity: 0.45 !important; }
+.stApp span.prob-num { position: relative; z-index: 1; display: block; padding: 1px 6px;
+  color: #ffffff !important; font-size: 13px; font-weight: 700; line-height: 20px; }
 .boxline { font-size: 15px; line-height: 1.4; margin: .35rem 0 .2rem 0; width: 200px; color: #ffffff;
   white-space: normal; overflow-wrap: anywhere; }
 .boxline b { font-weight: 700; }
@@ -56,18 +66,16 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"]
 img.phone { width: 200px; height: auto; display: block; border-radius: 16px; }
 .timeline { display: flex; gap: 16px; align-items: stretch; margin: .2rem 0 1.4rem 0; }
 .tnames { width: 150px; flex: none; display: flex; flex-direction: column; gap: 8px; }
-.tname { height: 52px; display: flex; align-items: center; font-size: 16px; font-weight: 600; color: #ffffff; }
+.tname { height: 34px; display: flex; align-items: center; font-size: 16px; font-weight: 600; color: #ffffff; }
 .tscroll { overflow-x: auto; flex: 1; min-width: 0; }
-.ttrack { display: flex; height: 52px; margin-bottom: 8px; }
+.ttrack { display: flex; align-items: flex-end; height: 34px; margin-bottom: 8px; }
 .ttrack:last-child { margin-bottom: 0; }
-.seg { flex: none; height: 52px; box-sizing: border-box; background: #ffffff; color: #000000;
-  border-right: 2px solid #000000; padding: 4px 6px; overflow: hidden; display: flex;
-  flex-direction: column; justify-content: center; }
-.seg .num, .seg .sec { color: #000000; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.stApp div.seg { flex: none; height: 34px; box-sizing: border-box; color: #ffffff !important;
+  background: transparent !important; border: none; padding: 0 0 0 0; overflow: hidden; display: flex;
+  flex-direction: column; justify-content: flex-end; }
+.stApp div.seg .num, .stApp div.seg .sec { color: #ffffff !important; font-size: 12px; line-height: 1.15; white-space: nowrap; }
 .seg .num { font-weight: 700; }
-.seg-meter { display: flex; height: 6px; margin-top: 3px; background: #ffffff; }
-.seg-meter i { display: block; height: 100%; background: #000000; }
-.seg-meter i.box { background: #1a6cff; }
+.stApp div.seg-line { height: 3px; width: 100%; background: #ffffff !important; margin-top: 3px; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -141,12 +149,17 @@ def bars_html(groups: list[dict]) -> str:
         for alt in group["rows"]:
             if "Coit Tower" in alt["label"]:
                 continue
+            picked = bool(alt.get("picked"))
+            tone = "chosen" if picked else "other"
+            cls = "bar picked" if picked else "bar"
             width = max(0.0, min(float(alt["probability"]), 1.0)) * 100
-            cls = "bar picked" if alt.get("picked") else "bar"
+            prob = f"{float(alt['probability']):.2f}"
             rows.append(
-                f"<div class='{cls}'><div class='bar-lab'><span>{esc(alt['label'])}</span>"
-                f"<span>{float(alt['probability']):.2f}</span></div>"
-                f"<div class='bar-track'><div class='bar-fill' style='width:{width:.1f}%'></div></div></div>"
+                f"<div class='{cls}'><div class='bar-lab'><span>{esc(alt['label'])}</span></div>"
+                f"<div class='prob-track'>"
+                f"<div class='prob-fill' style='width:{width:.1f}%'>"
+                f"<div class='prob-bg {tone}'></div>"
+                f"<span class='prob-num'>{prob}</span></div></div></div>"
             )
         if not rows:
             continue
@@ -227,21 +240,16 @@ def timeline(vision_frames: list[dict], jev_frames: list[dict]) -> str:
             if latency is None:
                 continue
             width = float(latency) * scale
-            box_s = frame.get("box_s")
-            label = f"{frame['index']} · {_seconds(float(latency))}"
-            meter = ""
-            if box_s is not None and float(latency) > 0:
-                label = f"{label} · Box"
-                share = max(0.0, min(float(box_s) / float(latency), 1.0)) * 100
-                meter = (
-                    "<div class='seg-meter'>"
-                    f"<i style='width:{100 - share:.2f}%'></i>"
-                    f"<i class='box' style='width:{share:.2f}%'></i></div>"
-                )
+            shown = _seconds(float(latency))
+            if frame.get("box_s") is not None:
+                shown = f"{shown} · Box"
+            label = f"{frame['index']} · {shown}"
             parts.append(
-                f"<div class='seg' style='width:{width:.2f}px' title='{esc(label)}'>"
-                f"<div class='num'>{esc(frame['index'])}</div>"
-                f"<div class='sec'>{esc(label.split(' · ', 1)[1])}</div>{meter}</div>"
+                f"<div class='seg' style='width:{width:.2f}px;background:transparent !important;color:#ffffff !important'"
+                f" title='{esc(label)}'>"
+                f"<div class='num' style='color:#ffffff !important'>{esc(frame['index'])}</div>"
+                f"<div class='sec' style='color:#ffffff !important'>{esc(shown)}</div>"
+                f"<div class='seg-line' style='background-color:#ffffff !important'></div></div>"
             )
         tracks.append(f"<div class='ttrack'>{''.join(parts)}</div>")
     return (
@@ -252,7 +260,14 @@ def timeline(vision_frames: list[dict], jev_frames: list[dict]) -> str:
 
 
 def who(name: str, outcome: str) -> str:
-    return f"<div class='who'><div class='lane-h'>{esc(name)}</div><div class='outcome'>{esc(outcome)}</div></div>"
+    word = outcome.strip().lower()
+    if word in {"pass", "passed"}:
+        klass = "outcome pass"
+    elif word in {"fail", "failed"}:
+        klass = "outcome fail"
+    else:
+        klass = "outcome"
+    return f"<div class='who'><div class='lane-h'>{esc(name)}</div><div class='{klass}'>{esc(outcome)}</div></div>"
 
 
 def _turn_named(trip: dict | None, goal: str) -> dict | None:
@@ -265,8 +280,10 @@ def _turn_named(trip: dict | None, goal: str) -> dict | None:
 
 
 def show_turn(title: str, goal: str, vision: dict | None, jev: dict | None) -> None:
-    st.markdown(f"<div class='title'>{esc(title)}</div>", unsafe_allow_html=True)
-    st.markdown(f"<div class='ask'>{esc(goal)}</div>", unsafe_allow_html=True)
+    if title:
+        st.markdown(f"<div class='title'>{esc(title)}</div>", unsafe_allow_html=True)
+    if goal and title:
+        st.markdown(f"<div class='ask'>{esc(goal)}</div>", unsafe_allow_html=True)
     left = _turn_named(vision, goal)
     right = _turn_named(jev, goal)
     if left is None and right is None:
@@ -290,12 +307,19 @@ def show_turn(title: str, goal: str, vision: dict | None, jev: dict | None) -> N
         st.markdown(bar, unsafe_allow_html=True)
 
 
+RACE = ROOT / "recordings" / "way-there-side-by-side.mp4"
+
 vision = load_trip(VISION_RUN)
 jev = load_trip(JEV_RUN)
-st.markdown("<div class='page'>Ferry Building to City Lights</div>", unsafe_allow_html=True)
-st.markdown(
-    "<div class='note'>Jev may call Box when a chosen tap is below 0.35.</div>",
-    unsafe_allow_html=True,
-)
-show_turn("Way there", WAY_THERE, vision, jev)
-show_turn("Way back", WAY_BACK, vision, jev)
+GOAL = "User goal: I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
+st.markdown("<div class='page'>Jev for App Navigation</div>", unsafe_allow_html=True)
+st.markdown(f"<div class='ask'>{esc(GOAL)}</div>", unsafe_allow_html=True)
+view = st.radio("View", ["Play", "Frames"], horizontal=True, label_visibility="visible")
+if view == "Play":
+    if RACE.exists():
+        st.video(RACE.read_bytes())
+    else:
+        st.markdown("<div class='note'>The filmed race video is not on disk yet.</div>", unsafe_allow_html=True)
+else:
+    show_turn("", WAY_THERE, vision, jev)
+    show_turn("Way back", WAY_BACK, vision, jev)

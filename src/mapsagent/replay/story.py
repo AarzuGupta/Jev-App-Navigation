@@ -98,6 +98,25 @@ def follows_swipe(steps: list[dict], index: int) -> bool:
     return previous.get("action", {}).get("kind") == "swipe" and previous.get("turn") == steps[index].get("turn")
 
 
+def action_category(*parts: str) -> str:
+    """Map an action's own words to one stable category. Longer phrases win."""
+    blob = " ".join(part for part in parts if part).lower().replace("_", " ")
+    for name, keys in (
+        ("long press", ("long press",)),
+        ("double tap", ("double tap",)),
+        ("scroll", ("scroll",)),
+        ("drag", ("drag",)),
+        ("swipe", ("swipe",)),
+        ("type", ("type text", "type")),
+        ("done", ("finish", "done")),
+        ("stuck", ("stuck",)),
+        ("tap", ("tap",)),
+    ):
+        if any(key in blob for key in keys):
+            return name
+    return "tap"
+
+
 def short_option(question: str, option: str, label: str) -> str | None:
     if "Coit Tower" in f"{option} {label}":
         return None
@@ -137,6 +156,9 @@ def bar_groups(choices: list[dict], kind: str) -> list[dict]:
                     "label": label,
                     "probability": float(alt["probability"]),
                     "picked": alt.get("option") == choice.get("choice"),
+                    "category": action_category(
+                        str(alt.get("option") or ""), str(alt.get("label") or ""), question
+                    ),
                 }
             )
         if rows:
@@ -200,6 +222,7 @@ def load_trip(run_id: str) -> dict | None:
                 "headline": headline(step),
                 "note": "After the swipe" if follows_swipe(steps, index) else "",
                 "kind": action.get("kind") or "",
+                "category": action_category(action.get("kind") or "", action.get("label") or ""),
                 "direction": action.get("direction"),
                 "x_pt": action.get("x_pt"),
                 "y_pt": action.get("y_pt"),

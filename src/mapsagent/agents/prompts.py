@@ -52,12 +52,18 @@ JEV_KIND_INSTRUCTIONS = (
 )
 JEV_KIND_CRITERIA = {
     "tap": "Tap one of the listed on-screen controls (which one is chosen in the target question).",
+    "long_press": "Long press one of the listed on-screen controls (which one is chosen in the target question).",
+    "double_tap": "Double tap one of the listed on-screen controls (which one is chosen in the target question).",
     "type_text": (
         "Type a place name from the user's own words into a text field (field and words chosen in the field "
         "and text questions). Only when a field must hold a place that it does not already hold."
     ),
     "scroll_up": "Drag the card or list upward to reveal more of it or expand it.",
     "scroll_down": "Drag the card or list downward to reveal what is above or collapse it.",
+    "drag_up": "Drag one of the route rows upward (which row is chosen in the row question).",
+    "drag_down": "Drag one of the route rows downward (which row is chosen in the row question).",
+    "swipe_left": "Swipe one of the route rows to the left (which row is chosen in the row question).",
+    "swipe_right": "Swipe one of the route rows to the right (which row is chosen in the row question).",
     "dismiss_keyboard": "Hide the on-screen keyboard to see what it covers.",
     "visual_lookup": (
         "The control needed next is NOT in the list (for example an icon without a label), so look at the "
@@ -66,7 +72,11 @@ JEV_KIND_CRITERIA = {
     "done": "The screen already shows exactly what the user's latest request asks for.",
     "stuck": "Nothing listed or visible can make progress toward the request.",
 }
-JEV_TARGET_INSTRUCTIONS = "If tapping, which on-screen control should be tapped next for the user's latest request?"
+JEV_TARGET_INSTRUCTIONS = (
+    "If tapping, long pressing, or double tapping, which on-screen control should be used next "
+    "for the user's latest request?"
+)
+JEV_ROW_INSTRUCTIONS = "If dragging or swiping a route row, which row should be moved for the user's latest request?"
 JEV_FIELD_INSTRUCTIONS = "If typing, which text field should receive the text?"
 JEV_TEXT_INSTRUCTIONS = (
     "If typing, which exact words from the user's messages name the place that this field should hold "

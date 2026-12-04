@@ -11,7 +11,7 @@ from ..settings import pricing_config
 from ..trace.schema import ModelCall
 from ..trace.store import LoadedRun, find_runs
 
-DEVICE_ACTIONS = {"tap", "type_text", "swipe", "dismiss_keyboard"}
+DEVICE_ACTIONS = {"tap", "long_press", "double_tap", "type_text", "swipe", "drag", "dismiss_keyboard"}
 NO_SUCCESS = "undefined (0 successes)"
 UNPRICED = "unknown (model not in pricing table)"
 CONDITIONS = {

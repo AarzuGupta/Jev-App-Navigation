@@ -46,6 +46,12 @@ class AppiumDevice:
     def tap(self, x: float, y: float) -> None:
         self.driver.execute_script("mobile: tap", {"x": x, "y": y})
 
+    def long_press(self, x: float, y: float, duration: float = 1.0) -> None:
+        self.driver.execute_script("mobile: touchAndHold", {"x": x, "y": y, "duration": duration})
+
+    def double_tap(self, x: float, y: float) -> None:
+        self.driver.execute_script("mobile: doubleTap", {"x": x, "y": y})
+
     def type_text(self, text: str) -> None:
         el = self.driver.switch_to.active_element
         with contextlib.suppress(Exception):
@@ -56,11 +62,32 @@ class AppiumDevice:
         w, h = self.window_size()
         x = w / 2 if x is None else x
         y = h * 0.7 if y is None else y
-        dy = -h * 0.35 if direction == "up" else h * 0.35
+        if direction == "left":
+            dx, dy = -w * 0.35, 0.0
+        elif direction == "right":
+            dx, dy = w * 0.35, 0.0
+        elif direction == "down":
+            dx, dy = 0.0, h * 0.35
+        else:
+            dx, dy = 0.0, -h * 0.35
+        to_x = min(max(x + dx, 1), w - 1)
         to_y = min(max(y + dy, 1), h - 1)
         self.driver.execute_script(
             "mobile: dragFromToForDuration",
-            {"fromX": x, "fromY": y, "toX": x, "toY": to_y, "duration": 0.3},
+            {"fromX": x, "fromY": y, "toX": to_x, "toY": to_y, "duration": 0.3},
+        )
+
+    def drag(self, x: float, y: float, direction: str, distance: float = 120.0) -> None:
+        """Move a point by `distance` points. Used to drag a route row past the row beside it."""
+        w, h = self.window_size()
+        delta = {"up": (0.0, -distance), "down": (0.0, distance), "left": (-distance, 0.0), "right": (distance, 0.0)}[
+            direction
+        ]
+        to_x = min(max(x + delta[0], 1), w - 1)
+        to_y = min(max(y + delta[1], 1), h - 1)
+        self.driver.execute_script(
+            "mobile: dragFromToForDuration",
+            {"fromX": x, "fromY": y, "toX": to_x, "toY": to_y, "duration": 0.45},
         )
 
     def hide_keyboard(self) -> None:

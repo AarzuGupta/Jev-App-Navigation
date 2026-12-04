@@ -44,6 +44,12 @@ class Executor:
         if action.kind == "tap":
             x, y = clamp_point(action.x_pt or 0, action.y_pt or 0, w, h)
             self.device.tap(x, y)
+        elif action.kind == "long_press":
+            x, y = clamp_point(action.x_pt or 0, action.y_pt or 0, w, h)
+            self.device.long_press(x, y)
+        elif action.kind == "double_tap":
+            x, y = clamp_point(action.x_pt or 0, action.y_pt or 0, w, h)
+            self.device.double_tap(x, y)
         elif action.kind == "type_text":
             if action.x_pt is not None and action.y_pt is not None:
                 self.device.tap(*clamp_point(action.x_pt, action.y_pt, w, h))
@@ -51,6 +57,9 @@ class Executor:
             self.device.type_text(action.text or "")
         elif action.kind == "swipe":
             self.device.swipe(action.direction or "up", action.x_pt, action.y_pt)
+        elif action.kind == "drag":
+            x, y = clamp_point(action.x_pt or 0, action.y_pt or 0, w, h)
+            self.device.drag(x, y, action.direction or "up")
         elif action.kind == "dismiss_keyboard":
             self.device.hide_keyboard()
         else:

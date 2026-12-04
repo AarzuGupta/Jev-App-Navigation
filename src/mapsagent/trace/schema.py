@@ -61,11 +61,22 @@ class Rect(BaseModel):
 
 
 class Action(BaseModel):
-    kind: Literal["tap", "type_text", "swipe", "dismiss_keyboard", "finish", "stuck", "noop"]
+    kind: Literal[
+        "tap",
+        "long_press",
+        "double_tap",
+        "type_text",
+        "swipe",
+        "drag",
+        "dismiss_keyboard",
+        "finish",
+        "stuck",
+        "noop",
+    ]
     x_pt: float | None = None
     y_pt: float | None = None
     text: str | None = None
-    direction: Literal["up", "down"] | None = None
+    direction: Literal["up", "down", "left", "right"] | None = None
     target_id: str | None = None
     label: str  # short, human-readable ("tap 'Directions'")
 

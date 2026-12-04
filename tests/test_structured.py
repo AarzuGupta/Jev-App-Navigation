@@ -114,6 +114,47 @@ def test_b_and_c_receive_identical_candidate_lists():
     assert b.choice == c.choice and b.probabilities is None and c.probabilities
 
 
+def test_route_rows_offer_press_drag_and_swipe_from_the_accessibility_label():
+    from pathlib import Path
+
+    from mapsagent.observe.ax_filter import filter_tree
+
+    xml = (Path(__file__).parent / "fixtures/grader/real/ios18_outbound_walk_route.xml").read_text()
+    obs = filter_tree(xml, (393, 852))
+    cs = build_candidates(TURNS, 1, obs, (393.0, 852.0), ["tap (120, 503)pt"], [])
+    descs = [c.description for c in cs.candidates]
+    for phrase in (
+        "drag My Location up",
+        "drag My Location down",
+        "drag City Lights Bookstore up",
+        "drag City Lights Bookstore down",
+        "swipe My Location left",
+        "swipe My Location right",
+        "swipe City Lights Bookstore left",
+        "swipe City Lights Bookstore right",
+        "long press My Location",
+        "long press City Lights Bookstore",
+        "double tap My Location",
+        "double tap City Lights Bookstore",
+        "scroll up: drag the card or list upward to reveal more of it or expand it",
+        "done: the screen already shows exactly what the user's latest request asks for",
+        "stuck: no candidate can make progress toward the request",
+    ):
+        assert phrase in descs
+    taps = [c for c in cs.candidates if c.action.kind == "tap"]
+    assert len([c for c in cs.candidates if c.action.kind == "long_press"]) == len(taps)
+    assert len([c for c in cs.candidates if c.action.kind == "double_tap"]) == len(taps)
+    assert not any(c.lookup for c in cs.candidates)
+    blob = " ".join(descs).lower()
+    for phrase in ("drag handle", "reorder handle", "three horizontal lines", "three lines", "right end of"):
+        assert phrase not in blob
+    dragged = next(c for c in cs.candidates if c.description == "drag City Lights Bookstore up")
+    field = next(c for c in obs.controls if c.role == "text_field" and c.value == "City Lights Bookstore")
+    row = next(c for c in obs.controls if c.ax_name == "RoutePlanningWaypointCell" and c.access_label == "City Lights Bookstore")
+    assert row.ax_rect().contains(dragged.action.x_pt, dragged.action.y_pt)
+    assert not field.ax_rect().contains(dragged.action.x_pt, dragged.action.y_pt)
+
+
 def test_no_visual_lookup_candidates_unless_followup():
     snap = Executor(directions_device(), 0, 0).observe()
     plain = build_candidates(TURNS, 1, snap.obs, snap.window, [], [])

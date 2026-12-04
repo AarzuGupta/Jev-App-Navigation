@@ -173,10 +173,19 @@ class FakeDevice:
     def tap(self, x, y):
         self.maps.tap(x, y)
 
+    def long_press(self, x, y, duration=1.0):
+        pass
+
+    def double_tap(self, x, y):
+        pass
+
     def type_text(self, text):
         self.maps.type(text)
 
     def swipe(self, direction, x=None, y=None):
+        pass
+
+    def drag(self, x, y, direction, distance=120.0):
         pass
 
     def hide_keyboard(self):

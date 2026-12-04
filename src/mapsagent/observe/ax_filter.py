@@ -53,6 +53,8 @@ class Control:
     beside: list[str] = field(default_factory=list)
     rect: tuple[float, float, float, float] = (0, 0, 0, 0)  # x, y, w, h in points (accessibility tree)
     node_type: str = ""
+    ax_name: str = ""  # element name, which may be an identifier rather than the accessibility label
+    access_label: str = ""  # accessibility label attribute; empty when the element has none
 
     def ax_rect(self) -> Rect:
         x, y, w, h = self.rect
@@ -285,6 +287,8 @@ def filter_tree(xml: str, window: tuple[float, float] | None = None) -> Observat
                 context=context,
                 rect=(n.x, n.y, n.w, n.h),
                 node_type=n.type,
+                ax_name=n.name[:120],
+                access_label=(n.label or "")[:120],
             )
         )
 

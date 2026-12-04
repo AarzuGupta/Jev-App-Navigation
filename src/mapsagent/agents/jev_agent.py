@@ -16,6 +16,7 @@ from ..observe.frames import prepare_for_model
 from ..trace.schema import Action, Alternative, ChoiceSummary
 from ..trace.store import RunStore
 from . import candidates
+from .candidates import spoken_label, uncovered_point
 from .lookup import box_lookup
 from .loop import Decision, TurnContext
 
@@ -122,7 +123,7 @@ class JevAgent:
             return dec
 
         A = resp.answers
-        for qid in ("kind", "target", "field", "text"):
+        for qid in ("kind", "target", "field", "text", "row"):
             if qid in A:
                 dec.choices.append(summarize(qid, A[qid], sq))
         goal_met = A["goal_met"].noul
@@ -150,6 +151,12 @@ class JevAgent:
             x, y = obs.tap_point(c)
             dec.rects.append(c.ax_rect())
             dec.action = Action(kind="tap", x_pt=x, y_pt=y, target_id=c.id, label=f"tap {c.short()}")
+        elif kind in {"long_press", "double_tap"}:
+            c = obs.by_id(A["target"].choice)
+            x, y = obs.tap_point(c)
+            verb = "long press" if kind == "long_press" else "double tap"
+            dec.rects.append(c.ax_rect())
+            dec.action = Action(kind=kind, x_pt=x, y_pt=y, target_id=c.id, label=f"{verb} {spoken_label(c)}")
         elif kind == "type_text":
             f = obs.by_id(A["field"].choice)
             phrase = sq.text_values[A["text"].choice]
@@ -168,6 +175,20 @@ class JevAgent:
             dec.action = Action(
                 kind="swipe", direction=d, x_pt=win_w / 2, y_pt=win_h * (0.7 if d == "up" else 0.4), label=kind
             )
+        elif kind in {"drag_up", "drag_down", "swipe_left", "swipe_right"}:
+            c = obs.by_id(A["row"].choice)
+            name = spoken_label(c)
+            dec.rects.append(c.ax_rect())
+            if kind.startswith("drag"):
+                d = "up" if kind == "drag_up" else "down"
+                x, y = uncovered_point(obs, c)
+                dec.action = Action(kind="drag", direction=d, x_pt=x, y_pt=y, target_id=c.id, label=f"drag {name} {d}")
+            else:
+                d = "left" if kind == "swipe_left" else "right"
+                x, y = c.center
+                dec.action = Action(
+                    kind="swipe", direction=d, x_pt=x, y_pt=y, target_id=c.id, label=f"swipe {name} {d}"
+                )
         elif kind == "dismiss_keyboard":
             dec.action = Action(kind="dismiss_keyboard", label="dismiss keyboard")
         elif kind == "visual_lookup":
