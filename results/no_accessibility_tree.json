@@ -1,0 +1,63 @@
+{
+  "accessibility_tree": false,
+  "controls_passed": false,
+  "goal": "Change of plans. Show me the walk back.",
+  "frame": "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t2_s01_pre.png",
+  "screenshot_px": [
+    1178,
+    2556
+  ],
+  "gpt": {
+    "action": "finish",
+    "direction": null,
+    "text": null,
+    "reason": "Walking directions from My Location back to City Lights Bookstore are already visible.",
+    "response": {
+      "action": "finish",
+      "x": null,
+      "y": null,
+      "text": null,
+      "direction": null,
+      "reason": "Walking directions from My Location back to City Lights Bookstore are already visible."
+    },
+    "sent_size": [
+      723,
+      1568
+    ],
+    "point_sent_px": null,
+    "point_px": null,
+    "latency_s": 3.556,
+    "cost_usd": 0.004052,
+    "input_tokens": 1791,
+    "output_tokens": 47,
+    "cached_input_tokens": 0,
+    "model_returned": "gpt-6.2-sol",
+    "error": null
+  },
+  "choice": {
+    "choice": "scroll up",
+    "probabilities": {
+      "look at the screen for what the request needs": 0.11,
+      "scroll up": 0.68,
+      "scroll down": 0.05,
+      "done": 0.07,
+      "stuck": 0.09
+    },
+    "options": [
+      "look at the screen for what the request needs",
+      "scroll up",
+      "scroll down",
+      "done",
+      "stuck"
+    ],
+    "latency_s": 0.108,
+    "cost_usd": 1.4e-05,
+    "input_tokens": 331,
+    "output_tokens": 64,
+    "cached_input_tokens": null,
+    "model_returned": "jev-1.14.0",
+    "error": null
+  },
+  "box_ran": false,
+  "box": null
+}

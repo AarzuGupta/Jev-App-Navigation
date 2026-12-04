@@ -185,6 +185,33 @@ def step_model_latency(step: dict, calls_by_id: dict[str, dict]) -> dict | None:
     return {"latency_s": total, "box_s": box_s}
 
 
+def step_frame_times(step: dict, calls_by_id: dict[str, dict]) -> dict[str, float | None]:
+    """Time on the frame, and model time, using only numbers the trace recorded.
+
+    On the frame is observe + model + act + settle when observe, act, or settle is present.
+    Model time is timings.infer, or the recorded call latency when infer was not stored.
+    A step with no wall-clock split leaves the frame time empty. post_observe is the next
+    frame's observe, so it is not added again.
+    """
+    timings = step.get("timings") if isinstance(step.get("timings"), dict) else {}
+    thinking = None
+    if timings.get("infer") is not None:
+        thinking = float(timings["infer"])
+    else:
+        model = step_model_latency(step, calls_by_id)
+        if model is not None:
+            thinking = float(model["latency_s"])
+    wall = [key for key in ("observe", "act", "settle") if timings.get(key) is not None]
+    frame_s = None
+    if wall:
+        frame_s = sum(float(timings[key]) for key in wall)
+        if timings.get("infer") is not None:
+            frame_s += float(timings["infer"])
+        elif thinking is not None:
+            frame_s += thinking
+    return {"frame_s": frame_s, "thinking_s": thinking}
+
+
 def _outcome(turn: dict, grade: dict | None) -> str:
     if turn.get("status") == "action_limit":
         return "Hit the action limit"
@@ -214,6 +241,7 @@ def load_trip(run_id: str) -> dict | None:
         box = step.get("box") if isinstance(step.get("box"), dict) else None
         rect = box.get("rect_pt") if box else None
         timing = step_model_latency(step, calls)
+        clock = step_frame_times(step, calls)
         frames.append(
             {
                 "turn": step["turn"],
@@ -231,6 +259,8 @@ def load_trip(run_id: str) -> dict | None:
                 "box_rect": (rect["x"], rect["y"], rect["w"], rect["h"]) if rect else None,
                 "latency_s": None if timing is None else timing["latency_s"],
                 "box_s": None if timing is None else timing["box_s"],
+                "frame_s": clock["frame_s"],
+                "thinking_s": clock["thinking_s"],
             }
         )
     turns = []

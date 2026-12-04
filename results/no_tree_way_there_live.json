@@ -1,0 +1,590 @@
+{
+  "goal": "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore.",
+  "accessibility_tree": false,
+  "location": {
+    "lat": 37.7955,
+    "lon": -122.3937
+  },
+  "step_cap": 12,
+  "box_min_visible": 0.5,
+  "box_min_confidence": 0.3,
+  "error": null,
+  "models": {
+    "jev": {
+      "model": "jev-1.14.0",
+      "status": "step_limit",
+      "walking_directions": false,
+      "end_screenshot": "runs/no-tree-way-there-live/jev/end.png",
+      "start_equivalent": true,
+      "error": null,
+      "steps": [
+        {
+          "step": 1,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.74,
+            "scroll up": 0.01,
+            "scroll down": 0.04,
+            "done": 0.19,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.05,
+            "visible": 0.34,
+            "center": [
+              196.5,
+              242.82
+            ],
+            "rect_pt": [
+              172.92,
+              102.24,
+              47.160000000000025,
+              281.16
+            ],
+            "latency_s": 0.14496949999011122,
+            "cost_usd": 0.000137298,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s01.png",
+          "latency_s": 0.26640591700561345,
+          "cost_usd": 0.000152124,
+          "error": null
+        },
+        {
+          "step": 2,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.73,
+            "scroll up": 0.01,
+            "scroll down": 0.04,
+            "done": 0.2,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.08,
+            "visible": 0.35,
+            "center": [
+              202.39499999999998,
+              140.58
+            ],
+            "rect_pt": [
+              180.78,
+              110.76,
+              43.22999999999999,
+              59.64
+            ],
+            "latency_s": 0.10300070798257366,
+            "cost_usd": 0.000137214,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s02.png",
+          "latency_s": 0.19202916597714648,
+          "cost_usd": 0.00015204000000000001,
+          "error": null
+        },
+        {
+          "step": 3,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.76,
+            "scroll up": 0.01,
+            "scroll down": 0.04,
+            "done": 0.17,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.04,
+            "visible": 0.35,
+            "center": [
+              196.5,
+              285.4200000000001
+            ],
+            "rect_pt": [
+              172.92,
+              93.72,
+              47.160000000000025,
+              383.4000000000001
+            ],
+            "latency_s": 0.11845499998889863,
+            "cost_usd": 0.00013704600000000002,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s03.png",
+          "latency_s": 0.18415520898997784,
+          "cost_usd": 0.00015187200000000003,
+          "error": null
+        },
+        {
+          "step": 4,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.73,
+            "scroll up": 0.02,
+            "scroll down": 0.04,
+            "done": 0.19,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.04,
+            "visible": 0.36,
+            "center": [
+              198.465,
+              144.84
+            ],
+            "rect_pt": [
+              176.85,
+              102.24,
+              43.23000000000002,
+              85.2
+            ],
+            "latency_s": 0.11783829200430773,
+            "cost_usd": 0.00013712999999999998,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s04.png",
+          "latency_s": 0.17847345798509195,
+          "cost_usd": 0.000151956,
+          "error": null
+        },
+        {
+          "step": 5,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.72,
+            "scroll up": 0.02,
+            "scroll down": 0.04,
+            "done": 0.2,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.04,
+            "visible": 0.38,
+            "center": [
+              202.39499999999998,
+              144.84
+            ],
+            "rect_pt": [
+              180.78,
+              102.24,
+              43.22999999999999,
+              85.2
+            ],
+            "latency_s": 0.10531683301087469,
+            "cost_usd": 0.000137172,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s05.png",
+          "latency_s": 0.1661293330253102,
+          "cost_usd": 0.000151998,
+          "error": null
+        },
+        {
+          "step": 6,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.74,
+            "scroll up": 0.01,
+            "scroll down": 0.03,
+            "done": 0.2,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.04,
+            "visible": 0.37,
+            "center": [
+              198.465,
+              144.84
+            ],
+            "rect_pt": [
+              176.85,
+              102.24,
+              43.23000000000002,
+              85.2
+            ],
+            "latency_s": 0.11992383300093934,
+            "cost_usd": 0.00013700400000000003,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s06.png",
+          "latency_s": 0.19895295798778534,
+          "cost_usd": 0.00015183000000000004,
+          "error": null
+        },
+        {
+          "step": 7,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.76,
+            "scroll up": 0.01,
+            "scroll down": 0.04,
+            "done": 0.17,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.05,
+            "visible": 0.4,
+            "center": [
+              198.465,
+              140.57999999999998
+            ],
+            "rect_pt": [
+              180.78,
+              102.24,
+              35.370000000000005,
+              76.67999999999999
+            ],
+            "latency_s": 0.1144006660033483,
+            "cost_usd": 0.000137172,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s07.png",
+          "latency_s": 0.19182604100205936,
+          "cost_usd": 0.000151998,
+          "error": null
+        },
+        {
+          "step": 8,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.73,
+            "scroll up": 0.01,
+            "scroll down": 0.04,
+            "done": 0.2,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.05,
+            "visible": 0.33,
+            "center": [
+              198.465,
+              238.56
+            ],
+            "rect_pt": [
+              176.85,
+              102.24,
+              43.23000000000002,
+              272.64
+            ],
+            "latency_s": 0.1350327499967534,
+            "cost_usd": 0.00013708800000000003,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s08.png",
+          "latency_s": 0.21930854101083241,
+          "cost_usd": 0.00015191400000000004,
+          "error": null
+        },
+        {
+          "step": 9,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.72,
+            "scroll up": 0.02,
+            "scroll down": 0.04,
+            "done": 0.2,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.04,
+            "visible": 0.36,
+            "center": [
+              196.5,
+              195.95999999999998
+            ],
+            "rect_pt": [
+              172.92,
+              102.24,
+              47.160000000000025,
+              187.44
+            ],
+            "latency_s": 0.11388708301819861,
+            "cost_usd": 0.000137214,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s09.png",
+          "latency_s": 0.18410266702994704,
+          "cost_usd": 0.00015204000000000001,
+          "error": null
+        },
+        {
+          "step": 10,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.75,
+            "scroll up": 0.01,
+            "scroll down": 0.03,
+            "done": 0.19,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.04,
+            "visible": 0.4,
+            "center": [
+              198.465,
+              140.57999999999998
+            ],
+            "rect_pt": [
+              180.78,
+              102.24,
+              35.370000000000005,
+              76.67999999999999
+            ],
+            "latency_s": 0.10591462498996407,
+            "cost_usd": 0.000137214,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s10.png",
+          "latency_s": 0.1700619169860147,
+          "cost_usd": 0.00015204000000000001,
+          "error": null
+        },
+        {
+          "step": 11,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.75,
+            "scroll up": 0.01,
+            "scroll down": 0.03,
+            "done": 0.19,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.06,
+            "visible": 0.4,
+            "center": [
+              200.43,
+              140.57999999999998
+            ],
+            "rect_pt": [
+              180.78,
+              102.24,
+              39.30000000000001,
+              76.67999999999999
+            ],
+            "latency_s": 0.1140212090103887,
+            "cost_usd": 0.000137214,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s11.png",
+          "latency_s": 0.1805158760107588,
+          "cost_usd": 0.00015204000000000001,
+          "error": null
+        },
+        {
+          "step": 12,
+          "choice": "look at the screen for what the request needs",
+          "probabilities": {
+            "look at the screen for what the request needs": 0.74,
+            "scroll up": 0.01,
+            "scroll down": 0.04,
+            "done": 0.19,
+            "stuck": 0.02
+          },
+          "box_ran": true,
+          "box": {
+            "accepted": false,
+            "rejected": true,
+            "confidence": 0.04,
+            "visible": 0.43,
+            "center": [
+              200.43,
+              144.84
+            ],
+            "rect_pt": [
+              176.85,
+              102.24,
+              47.16,
+              85.2
+            ],
+            "latency_s": 0.11323337501380593,
+            "cost_usd": 0.000137298,
+            "error": null
+          },
+          "action": "noop",
+          "x_pt": null,
+          "y_pt": null,
+          "direction": null,
+          "screenshot": "runs/no-tree-way-there-live/jev/s12.png",
+          "latency_s": 0.16962941701058298,
+          "cost_usd": 0.000152124,
+          "error": null
+        }
+      ],
+      "model_latency_s": 2.302,
+      "model_cost_usd": 0.001824
+    },
+    "gpt-6.2-sol": {
+      "model": "gpt-6.2-sol",
+      "status": "done",
+      "walking_directions": true,
+      "end_screenshot": "runs/no-tree-way-there-live/gpt/end.png",
+      "start_equivalent": true,
+      "error": null,
+      "steps": [
+        {
+          "step": 1,
+          "action": "tap",
+          "x_pt": 115.23651452282158,
+          "y_pt": 504.78826530612247,
+          "text": null,
+          "direction": null,
+          "reason": "Open search to find City Lights Bookstore.",
+          "screenshot": "runs/no-tree-way-there-live/gpt/s01.png",
+          "latency_s": 2.1501759579987265,
+          "cost_usd": 0.003998,
+          "model_returned": "gpt-6.2-sol",
+          "error": null
+        },
+        {
+          "step": 2,
+          "action": "type",
+          "x_pt": null,
+          "y_pt": null,
+          "text": "City Lights Bookstore",
+          "direction": null,
+          "reason": "Search for the destination in Apple Maps.",
+          "screenshot": "runs/no-tree-way-there-live/gpt/s02.png",
+          "latency_s": 3.119427249999717,
+          "cost_usd": 0.004018,
+          "model_returned": "gpt-6.2-sol",
+          "error": null
+        },
+        {
+          "step": 3,
+          "action": "tap",
+          "x_pt": 156.00414937759336,
+          "y_pt": 164.0969387755102,
+          "text": null,
+          "direction": null,
+          "reason": "Open the City Lights Bookstore place card.",
+          "screenshot": "runs/no-tree-way-there-live/gpt/s03.png",
+          "latency_s": 2.8623760000045877,
+          "cost_usd": 0.003998,
+          "model_returned": "gpt-6.2-sol",
+          "error": null
+        },
+        {
+          "step": 4,
+          "action": "tap",
+          "x_pt": 49.46473029045643,
+          "y_pt": 618.3520408163265,
+          "text": null,
+          "direction": null,
+          "reason": "Open directions to City Lights Bookstore so walking mode can be selected.",
+          "screenshot": "runs/no-tree-way-there-live/gpt/s04.png",
+          "latency_s": 2.5240960830124095,
+          "cost_usd": 0.004058,
+          "model_returned": "gpt-6.2-sol",
+          "error": null
+        },
+        {
+          "step": 5,
+          "action": "tap",
+          "x_pt": 121.75933609958506,
+          "y_pt": 453.71173469387753,
+          "text": null,
+          "direction": null,
+          "reason": "Switch to walking directions from your current location at the Ferry Building.",
+          "screenshot": "runs/no-tree-way-there-live/gpt/s05.png",
+          "latency_s": 3.065866749995621,
+          "cost_usd": 0.004038,
+          "model_returned": "gpt-6.2-sol",
+          "error": null
+        },
+        {
+          "step": 6,
+          "action": "finish",
+          "x_pt": null,
+          "y_pt": null,
+          "text": null,
+          "direction": null,
+          "reason": "Walking directions from your location to City Lights Bookstore are displayed: 20 minutes, 0.8 miles.",
+          "screenshot": "runs/no-tree-way-there-live/gpt/s06.png",
+          "latency_s": 2.2558867080078926,
+          "cost_usd": 0.004138,
+          "model_returned": "gpt-6.2-sol",
+          "error": null
+        }
+      ],
+      "model_latency_s": 15.978,
+      "model_cost_usd": 0.024248
+    }
+  }
+}

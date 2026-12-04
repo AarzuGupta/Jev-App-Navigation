@@ -8,7 +8,6 @@ from __future__ import annotations
 import base64
 import html
 import io
-import json
 
 import streamlit as st
 from PIL import Image, ImageDraw
@@ -66,17 +65,22 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"]
 .who { position: sticky; left: 0; z-index: 2; background: #000000; align-self: start; padding-top: .4rem; }
 img.phone { width: 200px; height: auto; display: block; border-radius: 16px; }
 .timeline { display: flex; gap: 16px; align-items: stretch; margin: .2rem 0 1.4rem 0; }
+.legend { color: #ffffff; font-size: 15px; line-height: 1.4; margin: 0 0 .45rem 0; }
+.swatch { display: inline-block; width: 22px; height: 3px; margin: 0 .45rem 0 .15rem; vertical-align: middle; }
+.swatch.think { margin-left: 1rem; }
 .tnames { width: 150px; flex: none; display: flex; flex-direction: column; gap: 8px; }
-.tname { height: 34px; display: flex; align-items: center; font-size: 16px; font-weight: 600; color: #ffffff; }
+.tname { height: 48px; display: flex; align-items: center; font-size: 16px; font-weight: 600; color: #ffffff; }
 .tscroll { overflow-x: auto; flex: 1; min-width: 0; }
-.ttrack { display: flex; align-items: flex-end; height: 34px; margin-bottom: 8px; }
+.ttrack { display: flex; align-items: flex-end; height: 48px; margin-bottom: 8px; }
 .ttrack:last-child { margin-bottom: 0; }
-.stApp div.seg { flex: none; height: 34px; box-sizing: border-box; color: #ffffff !important;
-  background: transparent !important; border: none; padding: 0 0 0 0; overflow: hidden; display: flex;
+.stApp div.seg { flex: none; height: 48px; box-sizing: border-box; color: #ffffff !important;
+  background: transparent !important; border: none; padding: 0; overflow: hidden; display: flex;
   flex-direction: column; justify-content: flex-end; }
 .stApp div.seg .num, .stApp div.seg .sec { color: #ffffff !important; font-size: 12px; line-height: 1.15; white-space: nowrap; }
 .seg .num { font-weight: 700; }
-.stApp div.seg-line { height: 3px; width: 100%; background: #ffffff !important; margin-top: 3px; }
+.stApp div.seg-line { height: 3px; border: none; box-shadow: none; }
+.stApp div.seg-line.frame { background-color: #5C7C99 !important; }
+.stApp div.seg-line.think { background-color: #FFFFFF !important; margin-top: 3px; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -85,7 +89,9 @@ img.phone { width: 200px; height: auto; display: block; border-radius: 16px; }
 POINT = (255, 214, 10)
 BOX_COLOR = (121, 192, 255)
 PHONE = 200
-QUESTIONS = {"kind": "Kind", "target": "Control", "field": "Field", "text": "Words", "action": "Choice"}
+QUESTIONS = {"kind": "Action", "target": "On-screen control", "field": "Field", "text": "Words", "action": "Choice"}
+FRAME_BLUE = "#5C7C99"
+THINK_WHITE = "#FFFFFF"
 WAY_THERE = "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore."
 WAY_BACK = "Change of plans. Show me the walk back."
 VISION_RUN = "20261203T115202-structured_llm-dev-ferry-citylights"
@@ -218,45 +224,81 @@ def _seconds(value: float) -> str:
     return f"{value:.2f}s"
 
 
+def _timing_lines(frame_s: float | None, thinking_s: float | None) -> str:
+    """Thin bars. Dim blue is the whole recorded step. White is model time only."""
+    lines = []
+    if frame_s is not None:
+        lines.append(
+            f"<div class='seg-line frame' style='width:100%;height:3px;background-color:{FRAME_BLUE} !important'></div>"
+        )
+    if thinking_s is not None:
+        if frame_s is not None and frame_s > 0:
+            share = max(0.0, min(float(thinking_s) / float(frame_s), 1.0)) * 100
+        else:
+            share = 100.0
+        lines.append(
+            f"<div class='seg-line think' style='width:{share:.2f}%;height:3px;margin-top:3px;"
+            f"background-color:{THINK_WHITE} !important'></div>"
+        )
+    return "".join(lines)
+
+
 def timeline(vision_frames: list[dict], jev_frames: list[dict]) -> str:
-    """Two tracks on one scale. Segment width is that step's recorded model-call time."""
+    """Two tracks. Width is time on the frame, or thinking time when the trace has no wall-clock split."""
     labeled = [("GPT-6.2 Sol", vision_frames), ("Jev", jev_frames)]
-    recorded = [
-        float(frame["latency_s"])
-        for _, frames in labeled
-        for frame in frames
-        if frame.get("latency_s") is not None
-    ]
+    recorded = []
+    for _, frames in labeled:
+        for frame in frames:
+            span = frame.get("frame_s")
+            if span is None:
+                span = frame.get("thinking_s")
+            if span is not None and float(span) > 0:
+                recorded.append(float(span))
     if not recorded:
         return ""
     smallest = min(recorded)
-    scale = (78.0 / smallest) if smallest > 0 else 78.0
+    scale = 78.0 / smallest
     names = []
     tracks = []
     for name, frames in labeled:
         names.append(f"<div class='tname'>{esc(name)}</div>")
         parts = []
         for frame in frames:
-            latency = frame.get("latency_s")
-            if latency is None:
+            frame_s = frame.get("frame_s")
+            thinking_s = frame.get("thinking_s")
+            if frame_s is None and thinking_s is None:
                 continue
-            width = float(latency) * scale
-            shown = _seconds(float(latency))
-            if frame.get("box_s") is not None:
-                shown = f"{shown} · Box"
-            label = f"{frame['index']} · {shown}"
+            span = frame_s if frame_s is not None else thinking_s
+            if span is None or float(span) <= 0:
+                continue
+            width = float(span) * scale
+            bits = [str(frame["index"])]
+            if frame_s is not None:
+                bits.append(f"On the frame {_seconds(float(frame_s))}")
+            if thinking_s is not None:
+                bits.append(f"Thinking {_seconds(float(thinking_s))}")
+            label = " · ".join(bits)
+            shown = _seconds(float(frame_s if frame_s is not None else thinking_s))
             parts.append(
                 f"<div class='seg' style='width:{width:.2f}px;background:transparent !important;color:#ffffff !important'"
                 f" title='{esc(label)}'>"
                 f"<div class='num' style='color:#ffffff !important'>{esc(frame['index'])}</div>"
                 f"<div class='sec' style='color:#ffffff !important'>{esc(shown)}</div>"
-                f"<div class='seg-line' style='background-color:#ffffff !important'></div></div>"
+                f"{_timing_lines(None if frame_s is None else float(frame_s), None if thinking_s is None else float(thinking_s))}"
+                f"</div>"
             )
         tracks.append(f"<div class='ttrack'>{''.join(parts)}</div>")
+    legend = (
+        "<div class='legend'>"
+        f"<span class='swatch frame' style='background-color:{FRAME_BLUE}'></span>On the frame"
+        f"<span class='swatch think' style='background-color:{THINK_WHITE}'></span>Thinking"
+        "</div>"
+    )
     return (
-        "<div class='timeline'>"
-        f"<div class='tnames'>{''.join(names)}</div>"
-        f"<div class='tscroll'>{''.join(tracks)}</div></div>"
+        legend
+        + "<div class='timeline'>"
+        + f"<div class='tnames'>{''.join(names)}</div>"
+        + f"<div class='tscroll'>{''.join(tracks)}</div></div>"
     )
 
 
@@ -308,115 +350,6 @@ def show_turn(title: str, goal: str, vision: dict | None, jev: dict | None) -> N
         st.markdown(bar, unsafe_allow_html=True)
 
 
-def _live_choice_bars(step: dict) -> list[dict]:
-    probabilities = step.get("probabilities") or {}
-    if not probabilities:
-        return []
-    order = [
-        "look at the screen for what the request needs",
-        "scroll up",
-        "scroll down",
-        "done",
-        "stuck",
-    ]
-    labels = order + [name for name in probabilities if name not in order]
-    rows = []
-    for label in labels:
-        if label not in probabilities and label not in order:
-            continue
-        rows.append(
-            {
-                "label": label,
-                "probability": float(probabilities.get(label, 0.0)),
-                "picked": step.get("choice") == label,
-            }
-        )
-    return [{"question": "action", "rows": rows}]
-
-
-def _live_frame(step: dict, jev: bool) -> dict | None:
-    image = ROOT / step["screenshot"]
-    if not image.exists():
-        return None
-    kind = step.get("action") or ""
-    box = step.get("box") or None
-    rect = None
-    if jev and box and box.get("accepted") and box.get("rect_pt"):
-        rect = tuple(box["rect_pt"])
-    gesture = kind
-    if kind == "scroll up":
-        gesture = "swipe"
-    elif kind == "scroll down":
-        gesture = "swipe"
-    headline = step.get("choice") if jev else kind
-    if not jev and kind == "swipe" and step.get("direction"):
-        headline = f"swipe {step['direction']}"
-    elif not jev and kind == "type" and step.get("text"):
-        headline = f"type {step['text']}"
-    frame = {
-        "image": image,
-        "index": step["step"],
-        "headline": headline or kind,
-        "kind": gesture,
-        "direction": step.get("direction"),
-        "x_pt": step.get("x_pt"),
-        "y_pt": step.get("y_pt"),
-        "box_rect": rect,
-        "latency_s": step.get("latency_s"),
-        "bars": _live_choice_bars(step) if jev else [],
-        "box": None,
-    }
-    if jev and box:
-        frame["box"] = {
-            "confidence": box.get("confidence"),
-            "visible_probability": box.get("visible"),
-            "target_description": "accepted" if box.get("accepted") else "rejected",
-        }
-        if box.get("latency_s") is not None:
-            frame["box_s"] = box["latency_s"]
-    return frame
-
-
-def show_live() -> None:
-    path = ROOT / "results" / "no_tree_way_there_live.json"
-    st.markdown("<div class='title'>On the phone</div>", unsafe_allow_html=True)
-    if not path.exists():
-        st.markdown("<div class='note'>The phone frames are not on disk yet.</div>", unsafe_allow_html=True)
-        return
-    payload = json.loads(path.read_text())
-    goal = payload.get("goal") or WAY_THERE
-    st.markdown(f"<div class='ask'>{esc(goal)}</div>", unsafe_allow_html=True)
-    models = payload.get("models") or {}
-    gpt = models.get("gpt-6.2-sol") or {}
-    jev_block = models.get("jev") or {}
-    gpt_frames = [frame for step in gpt.get("steps") or [] if (frame := _live_frame(step, False))]
-    jev_frames = [frame for step in jev_block.get("steps") or [] if (frame := _live_frame(step, True))]
-    if not gpt_frames and not jev_frames:
-        note = payload.get("error") or "No phone frames were captured."
-        st.markdown(f"<div class='note'>{esc(note)}</div>", unsafe_allow_html=True)
-        return
-
-    def outcome(block: dict) -> str:
-        if block.get("error") and not block.get("steps"):
-            return "Did not start"
-        appeared = block.get("walking_directions")
-        if appeared is True:
-            return "Walking directions"
-        if appeared is False:
-            return "No walking directions"
-        return block.get("status") or ""
-
-    count = max(len(gpt_frames), len(jev_frames))
-    cells = [who("GPT-6.2 Sol", outcome(gpt)), who("Jev", outcome(jev_block))]
-    for index in range(count):
-        cells.append(card(gpt_frames[index] if index < len(gpt_frames) else None, False))
-        cells.append(card(jev_frames[index] if index < len(jev_frames) else None, True))
-    st.markdown(f"<div class='strip'>{''.join(cells)}</div>", unsafe_allow_html=True)
-    bar = timeline(gpt_frames, jev_frames)
-    if bar:
-        st.markdown(bar, unsafe_allow_html=True)
-
-
 RACE = ROOT / "recordings" / "way-there-side-by-side.mp4"
 
 vision = load_trip(VISION_RUN)
@@ -430,7 +363,6 @@ if view == "Play":
         st.video(RACE.read_bytes())
     else:
         st.markdown("<div class='note'>The filmed race video is not on disk yet.</div>", unsafe_allow_html=True)
-    show_live()
 else:
     show_turn("", WAY_THERE, vision, jev)
     show_turn("Way back", WAY_BACK, vision, jev)

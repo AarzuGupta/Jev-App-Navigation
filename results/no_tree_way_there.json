@@ -1,0 +1,97 @@
+{
+  "accessibility_tree": false,
+  "controls_passed": false,
+  "goal": "I'm at the Ferry Building in San Francisco. Show me walking directions to City Lights Bookstore.",
+  "frame": "runs/20261203T024025-baseline-dev-ferry-citylights/frames/t1_s01_pre.png",
+  "screenshot_px": [
+    1178,
+    2556
+  ],
+  "gpt": {
+    "action": "tap",
+    "direction": null,
+    "text": null,
+    "reason": "Open search to find City Lights Bookstore.",
+    "response": {
+      "action": "tap",
+      "x": 224,
+      "y": 925,
+      "text": null,
+      "direction": null,
+      "reason": "Open search to find City Lights Bookstore."
+    },
+    "sent_size": [
+      723,
+      1568
+    ],
+    "point_sent_px": [
+      224,
+      925
+    ],
+    "point_px": [
+      364.9681881051176,
+      1507.844387755102
+    ],
+    "latency_s": 2.51,
+    "cost_usd": 0.00401,
+    "input_tokens": 1800,
+    "output_tokens": 41,
+    "cached_input_tokens": 0,
+    "model_returned": "gpt-6.2-sol",
+    "error": null
+  },
+  "choice": {
+    "choice": "look at the screen for what the request needs",
+    "probabilities": {
+      "look at the screen for what the request needs": 0.75,
+      "scroll up": 0.02,
+      "scroll down": 0.04,
+      "done": 0.17,
+      "stuck": 0.02
+    },
+    "options": [
+      "look at the screen for what the request needs",
+      "scroll up",
+      "scroll down",
+      "done",
+      "stuck"
+    ],
+    "latency_s": 0.12,
+    "cost_usd": 1.5e-05,
+    "input_tokens": 353,
+    "output_tokens": 71,
+    "cached_input_tokens": null,
+    "model_returned": "jev-1.14.0",
+    "error": null
+  },
+  "box_ran": true,
+  "box": {
+    "latency_s": 0.595,
+    "cost_usd": 0.000137,
+    "input_tokens": 3268,
+    "output_tokens": 36,
+    "cached_input_tokens": null,
+    "model_returned": "jev-1.14.0",
+    "error": null,
+    "accepted": false,
+    "confidence": 0.02,
+    "visible_probability": 0.33,
+    "center": [
+      288.61,
+      1162.98
+    ],
+    "box": {
+      "top": 0.45,
+      "bottom": 0.46,
+      "left": 0.05,
+      "right": 0.44
+    },
+    "box_px": [
+      58.900000000000006,
+      1150.2,
+      459.4200000000001,
+      25.559999999999945
+    ],
+    "verdict": "rejected"
+  }
+}

@@ -1,4 +1,4 @@
-"""mapsagent command line. Paid calls happen only in: doctor --api, slice, run, eval."""
+"""mapsagent command line. Paid calls happen only in: doctor --api, slice, run, eval, notree."""
 
 from __future__ import annotations
 
@@ -178,6 +178,15 @@ def cmd_frame_compare(a) -> int:
     return 0
 
 
+def cmd_notree(a) -> int:
+    from .notree import run_no_tree
+
+    out = run_no_tree(load_settings())
+    print(out.read_text())
+    print(f"notree -> {out}")
+    return 0
+
+
 def cmd_grounding(a) -> int:
     import json
 
@@ -271,6 +280,12 @@ def main(argv: list[str] | None = None) -> int:
     fc.add_argument("--repeats", type=int, default=3)
     fc.add_argument("--with-box", action="store_true", help="also run the C+box follow-up on the same frame")
     fc.set_defaults(fn=cmd_frame_compare)
+
+    nt = sub.add_parser(
+        "notree",
+        help="two-turn Jev journey with no accessibility tree (paid, one simulator)",
+    )
+    nt.set_defaults(fn=cmd_notree)
 
     gr = sub.add_parser("grounding", help="vision LLM vs Jev Box on the annotated frames (paid, no device)")
     gr.add_argument("--repeats", type=int, default=1)
