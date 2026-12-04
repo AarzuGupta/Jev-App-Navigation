@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import html
 import io
+import json
 
 import streamlit as st
 from PIL import Image, ImageDraw
@@ -307,6 +308,115 @@ def show_turn(title: str, goal: str, vision: dict | None, jev: dict | None) -> N
         st.markdown(bar, unsafe_allow_html=True)
 
 
+def _live_choice_bars(step: dict) -> list[dict]:
+    probabilities = step.get("probabilities") or {}
+    if not probabilities:
+        return []
+    order = [
+        "look at the screen for what the request needs",
+        "scroll up",
+        "scroll down",
+        "done",
+        "stuck",
+    ]
+    labels = order + [name for name in probabilities if name not in order]
+    rows = []
+    for label in labels:
+        if label not in probabilities and label not in order:
+            continue
+        rows.append(
+            {
+                "label": label,
+                "probability": float(probabilities.get(label, 0.0)),
+                "picked": step.get("choice") == label,
+            }
+        )
+    return [{"question": "action", "rows": rows}]
+
+
+def _live_frame(step: dict, jev: bool) -> dict | None:
+    image = ROOT / step["screenshot"]
+    if not image.exists():
+        return None
+    kind = step.get("action") or ""
+    box = step.get("box") or None
+    rect = None
+    if jev and box and box.get("accepted") and box.get("rect_pt"):
+        rect = tuple(box["rect_pt"])
+    gesture = kind
+    if kind == "scroll up":
+        gesture = "swipe"
+    elif kind == "scroll down":
+        gesture = "swipe"
+    headline = step.get("choice") if jev else kind
+    if not jev and kind == "swipe" and step.get("direction"):
+        headline = f"swipe {step['direction']}"
+    elif not jev and kind == "type" and step.get("text"):
+        headline = f"type {step['text']}"
+    frame = {
+        "image": image,
+        "index": step["step"],
+        "headline": headline or kind,
+        "kind": gesture,
+        "direction": step.get("direction"),
+        "x_pt": step.get("x_pt"),
+        "y_pt": step.get("y_pt"),
+        "box_rect": rect,
+        "latency_s": step.get("latency_s"),
+        "bars": _live_choice_bars(step) if jev else [],
+        "box": None,
+    }
+    if jev and box:
+        frame["box"] = {
+            "confidence": box.get("confidence"),
+            "visible_probability": box.get("visible"),
+            "target_description": "accepted" if box.get("accepted") else "rejected",
+        }
+        if box.get("latency_s") is not None:
+            frame["box_s"] = box["latency_s"]
+    return frame
+
+
+def show_live() -> None:
+    path = ROOT / "results" / "no_tree_way_there_live.json"
+    st.markdown("<div class='title'>On the phone</div>", unsafe_allow_html=True)
+    if not path.exists():
+        st.markdown("<div class='note'>The phone frames are not on disk yet.</div>", unsafe_allow_html=True)
+        return
+    payload = json.loads(path.read_text())
+    goal = payload.get("goal") or WAY_THERE
+    st.markdown(f"<div class='ask'>{esc(goal)}</div>", unsafe_allow_html=True)
+    models = payload.get("models") or {}
+    gpt = models.get("gpt-6.2-sol") or {}
+    jev_block = models.get("jev") or {}
+    gpt_frames = [frame for step in gpt.get("steps") or [] if (frame := _live_frame(step, False))]
+    jev_frames = [frame for step in jev_block.get("steps") or [] if (frame := _live_frame(step, True))]
+    if not gpt_frames and not jev_frames:
+        note = payload.get("error") or "No phone frames were captured."
+        st.markdown(f"<div class='note'>{esc(note)}</div>", unsafe_allow_html=True)
+        return
+
+    def outcome(block: dict) -> str:
+        if block.get("error") and not block.get("steps"):
+            return "Did not start"
+        appeared = block.get("walking_directions")
+        if appeared is True:
+            return "Walking directions"
+        if appeared is False:
+            return "No walking directions"
+        return block.get("status") or ""
+
+    count = max(len(gpt_frames), len(jev_frames))
+    cells = [who("GPT-6.2 Sol", outcome(gpt)), who("Jev", outcome(jev_block))]
+    for index in range(count):
+        cells.append(card(gpt_frames[index] if index < len(gpt_frames) else None, False))
+        cells.append(card(jev_frames[index] if index < len(jev_frames) else None, True))
+    st.markdown(f"<div class='strip'>{''.join(cells)}</div>", unsafe_allow_html=True)
+    bar = timeline(gpt_frames, jev_frames)
+    if bar:
+        st.markdown(bar, unsafe_allow_html=True)
+
+
 RACE = ROOT / "recordings" / "way-there-side-by-side.mp4"
 
 vision = load_trip(VISION_RUN)
@@ -320,6 +430,8 @@ if view == "Play":
         st.video(RACE.read_bytes())
     else:
         st.markdown("<div class='note'>The filmed race video is not on disk yet.</div>", unsafe_allow_html=True)
+    show_live()
 else:
     show_turn("", WAY_THERE, vision, jev)
     show_turn("Way back", WAY_BACK, vision, jev)
+
